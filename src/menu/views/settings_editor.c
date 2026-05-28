@@ -130,6 +130,11 @@ static void set_use_rom_fast_reboot_enabled_type (menu_t *menu, void *arg) {
 }
 #endif
 
+static void set_igr_enabled_type (menu_t *menu, void *arg) {
+    menu->settings.igr_enabled = (bool)(uintptr_t)(arg);
+    settings_save(&menu->settings);
+}
+
 #ifdef BETA_SETTINGS
 static void set_show_browser_file_extensions_type(menu_t *menu, void *arg) {
     menu->settings.show_browser_file_extensions = (bool)(uintptr_t)(arg);
@@ -359,6 +364,18 @@ static component_context_menu_t set_use_rom_fast_reboot_context_menu = {
 }};
 #endif
 
+static int get_igr_enabled_current_selection (menu_t *menu) {
+    return menu->settings.igr_enabled ? 0 : 1;
+}
+
+static component_context_menu_t set_igr_enabled_context_menu = {
+    .get_default_selection = get_igr_enabled_current_selection,
+    .list = {
+        {.text = "On", .action = set_igr_enabled_type, .arg = (void *)(uintptr_t)(true) },
+        {.text = "Off", .action = set_igr_enabled_type, .arg = (void *)(uintptr_t)(false) },
+    COMPONENT_CONTEXT_MENU_LIST_END,
+}};
+
 #ifdef BETA_SETTINGS
 static int get_show_browser_file_extensions_current_selection (menu_t *menu) {
     return menu->settings.show_browser_file_extensions ? 0 : 1;
@@ -470,6 +487,8 @@ static const settings_row_t beta_settings[] = {
 static const settings_row_t system_settings[] = {
     { "PAL60 Mode", &set_pal60_type_context_menu, NULL, NULL,
       "Changes PAL menu output from 50 Hz to 60 Hz. Unsupported TVs or video mods may show no picture." },
+    { "In-Game Reset", &set_igr_enabled_context_menu, NULL, NULL,
+      "On SummerCart64 with an Expansion Pak, press L + R + Z + A + B + Start to return to the menu." },
 #ifdef FEATURE_AUTOLOAD_ROM_ENABLED
     { "Autoload ROM", NULL, get_rom_autoload_value, NULL,
       "Starts the configured ROM automatically at power-on unless Start is held." },

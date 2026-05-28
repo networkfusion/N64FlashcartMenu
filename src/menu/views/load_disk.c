@@ -4,6 +4,7 @@
 #include "../sound.h"
 #include "views.h"
 #include "../bookkeeping.h"
+#include <libcart/cart.h>
 #include <string.h>
 
 #define DISK_SLOTS_MAX 3 // Maximum number of disk slots supported (excluding the primary disk)
@@ -287,12 +288,14 @@ static void load (menu_t *menu) {
         }
         menu->boot_params->cheat_list = NULL;
         menu->boot_params->clear_rdram = false;
+        menu->boot_params->igr_enabled = (cart_type == CART_SC) && is_memory_expanded() && menu->settings.igr_enabled;
     } else {
         menu->boot_params->device_type = BOOT_DEVICE_TYPE_64DD;
         menu->boot_params->tv_type = BOOT_TV_TYPE_NTSC;
         menu->boot_params->detect_cic_seed = true;
         menu->boot_params->cheat_list = NULL;
         menu->boot_params->clear_rdram = false;
+        menu->boot_params->igr_enabled = (cart_type == CART_SC) && is_memory_expanded() && menu->settings.igr_enabled;
     }
 }
 

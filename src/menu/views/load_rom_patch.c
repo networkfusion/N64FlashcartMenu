@@ -1,5 +1,6 @@
 #include "boot/boot.h"
 #include <fatfs/ff.h>
+#include <libcart/cart.h>
 #include "../cart_load.h"
 #include "../rom_patch_info.h"
 #include "../sound.h"
@@ -924,6 +925,7 @@ static void finish_boot(menu_t *menu) {
     }
     menu->boot_params->cheat_list = NULL;
     menu->boot_params->clear_rdram = menu->load.rom_info.settings.clear_rdram_enabled;
+    menu->boot_params->igr_enabled = (cart_type == CART_SC) && is_memory_expanded() && menu->settings.igr_enabled;
     menu->load.rom_patch_selecting_rom = false;
     menu->load.rom_patch_rom_selected = false;
     path_free(menu->load.rom_patch_path);

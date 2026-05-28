@@ -8,6 +8,7 @@
 #include "utils/fs.h"
 #include "../ui_components/constants.h"
 #include "views.h"
+#include <libcart/cart.h>
 #include <string.h>
 
 static bool show_extra_info_message = false;
@@ -1279,6 +1280,7 @@ static void load (menu_t *menu) {
     }
 
     menu->boot_params->clear_rdram = menu->load.rom_info.settings.clear_rdram_enabled;
+    menu->boot_params->igr_enabled = (cart_type == CART_SC) && is_memory_expanded() && menu->settings.igr_enabled;
 }
 
 /**
