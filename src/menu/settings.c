@@ -1,4 +1,4 @@
-#include <rdk.h>
+#include <libdragon.h>
 #include "ini_parser.h"
 
 #include "settings.h"
@@ -22,7 +22,6 @@ static settings_t init = {
     .show_rom_configuration_files = false,
     .soundfx_enabled = false,
     .bgm_enabled = false,
-    .bgm_track = BGM_TRACK_FLYING_DREAMS,
 #ifdef FEATURE_AUTOLOAD_ROM_ENABLED
     .rom_autoload_enabled = false,
     .rom_autoload_path = "",
@@ -36,8 +35,11 @@ static settings_t init = {
     .show_browser_rom_tags = true,
     .wrap_file_list_scrolling = false,
     .rumble_enabled = false,
-    .show_full_rom_descriptions = false,
-    .shadow_cpak_enabled = false,
+    /* SC64SS: the save state hotkeys */
+    .ss_key_save = "L+R+Up",
+    .ss_key_load = "L+R+Down",
+    .ss_key_panel = "R+Z+Start",
+    .ss_key_step = "L",
 };
 
 
@@ -69,12 +71,6 @@ void settings_load (settings_t *settings) {
     settings->show_rom_configuration_files = ini_get_bool(ini, "menu", "show_rom_configuration_files", init.show_rom_configuration_files);
     settings->soundfx_enabled = ini_get_bool(ini, "menu", "soundfx_enabled", init.soundfx_enabled);
     settings->bgm_enabled = ini_get_bool(ini, "menu", "bgm_enabled", init.bgm_enabled);
-    int bgm_track = ini_get_int(ini, "menu", "bgm_track",
-        ini_get_bool(ini, "menu", "bgm_alternative", false) ? BGM_TRACK_WARM_WAVES : BGM_TRACK_FLYING_DREAMS);
-    if (bgm_track < BGM_TRACK_FLYING_DREAMS || bgm_track >= BGM_TRACK_AVAILABLE_COUNT) {
-        bgm_track = BGM_TRACK_FLYING_DREAMS;
-    }
-    settings->bgm_track = (bgm_track_t)bgm_track;
 
 #ifdef FEATURE_AUTOLOAD_ROM_ENABLED
     settings->rom_autoload_enabled = ini_get_bool(ini, "menu", "autoload_rom_enabled", init.rom_autoload_enabled);
@@ -91,8 +87,16 @@ void settings_load (settings_t *settings) {
     settings->show_browser_rom_tags = ini_get_bool(ini, "menu", "show_browser_rom_tags", init.show_browser_rom_tags);
     settings->wrap_file_list_scrolling = ini_get_bool(ini, "menu", "wrap_file_list_scrolling", init.wrap_file_list_scrolling);
     settings->rumble_enabled = ini_get_bool(ini, "menu_beta_flag", "rumble_enabled", init.rumble_enabled);
-    settings->show_full_rom_descriptions = ini_get_bool(ini, "menu", "show_full_rom_descriptions", init.show_full_rom_descriptions);
-    settings->shadow_cpak_enabled = ini_get_bool(ini, "menu", "shadow_cpak_enabled", init.shadow_cpak_enabled);
+
+    /* SC64SS: the save state hotkeys */
+    free(settings->ss_key_save);
+    settings->ss_key_save = strdup(ini_get_string(ini, "savestates", "hotkey_save", init.ss_key_save));
+    free(settings->ss_key_load);
+    settings->ss_key_load = strdup(ini_get_string(ini, "savestates", "hotkey_load", init.ss_key_load));
+    free(settings->ss_key_panel);
+    settings->ss_key_panel = strdup(ini_get_string(ini, "savestates", "hotkey_panel", init.ss_key_panel));
+    free(settings->ss_key_step);
+    settings->ss_key_step = strdup(ini_get_string(ini, "savestates", "hotkey_step", init.ss_key_step));
 
     ini_free(ini);
 }
@@ -113,7 +117,6 @@ void settings_save (settings_t *settings) {
     ini_set_bool(ini, "menu", "show_rom_configuration_files", settings->show_rom_configuration_files);
     ini_set_bool(ini, "menu", "soundfx_enabled", settings->soundfx_enabled);
     ini_set_bool(ini, "menu", "bgm_enabled", settings->bgm_enabled);
-    ini_set_int(ini, "menu", "bgm_track", settings->bgm_track);
 #ifdef FEATURE_AUTOLOAD_ROM_ENABLED
     ini_set_bool(ini, "menu", "autoload_rom_enabled", settings->rom_autoload_enabled);
     ini_set_string(ini, "autoload", "rom_path", settings->rom_autoload_path);
@@ -127,9 +130,13 @@ void settings_save (settings_t *settings) {
     // ini_set_bool(ini, "menu", "show_browser_file_extensions", settings->show_browser_file_extensions);
     // ini_set_bool(ini, "menu", "show_browser_rom_tags", settings->show_browser_rom_tags);
     ini_set_bool(ini, "menu", "wrap_file_list_scrolling", settings->wrap_file_list_scrolling);
-    ini_set_bool(ini, "menu", "show_full_rom_descriptions", settings->show_full_rom_descriptions);
-    ini_set_bool(ini, "menu", "shadow_cpak_enabled", settings->shadow_cpak_enabled);
     // ini_set_bool(ini, "menu_beta_flag", "rumble_enabled", settings->rumble_enabled);
+
+    /* SC64SS: the save state hotkeys */
+    ini_set_string(ini, "savestates", "hotkey_save", settings->ss_key_save);
+    ini_set_string(ini, "savestates", "hotkey_load", settings->ss_key_load);
+    ini_set_string(ini, "savestates", "hotkey_panel", settings->ss_key_panel);
+    ini_set_string(ini, "savestates", "hotkey_step", settings->ss_key_step);
 
     if (!ini_save(ini, settings_path)) {
         debugf("[SETTINGS] Failed to save settings to %s\n", settings_path);

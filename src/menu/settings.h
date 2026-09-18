@@ -7,16 +7,6 @@
 #ifndef SETTINGS_H__
 #define SETTINGS_H__
 
-/* Reserve space for up to four built-in tracks. */
-#define BGM_TRACK_CAPACITY 4
-
-typedef enum {
-    BGM_TRACK_FLYING_DREAMS,
-    BGM_TRACK_WARM_WAVES,
-    BGM_TRACK_BLUE_HORIZON,
-    BGM_TRACK_WHITE_STONES,
-    BGM_TRACK_AVAILABLE_COUNT,
-} bgm_track_t;
 
 /** @brief Settings Structure */
 typedef struct {
@@ -65,20 +55,17 @@ typedef struct {
     /** @brief Enable Background music */
     bool bgm_enabled;
 
-    /** @brief Selected built-in background music track */
-    bgm_track_t bgm_track;
-
     /** @brief Enable Sound effects within the menu */
     bool soundfx_enabled;
 
     /** @brief Enable rumble feedback within the menu */
     bool rumble_enabled;
 
-    /** @brief Enable viewing the full ROM description (when available) via a dedicated scrollable screen */
-    bool show_full_rom_descriptions;
-
-    /** @brief Enable per-game shadow Controller Pak image backup/restore. */
-    bool shadow_cpak_enabled;
+    /** @brief SC64SS: the save state hotkeys every game gets unless its own ini says otherwise ("L+R+Up") */
+    char *ss_key_save;
+    char *ss_key_load;
+    char *ss_key_panel;
+    char *ss_key_step;
 
 #ifdef FEATURE_AUTOLOAD_ROM_ENABLED
     /** @brief Enable the ability to bypass the menu and instantly load a ROM on power and reset button */
