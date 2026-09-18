@@ -2077,6 +2077,98 @@ static bool rom_libdragon_handoff (path_t *path) {
     return (elf != 0) && (found == 1);
 }
 
+// SC64SS: a check code for a ROM whose header has none: a CRC of the 64 KiB after the
+// boot code (the ELF header and the start of the program for a libdragon ROM) and the
+// file size in the low word. Stable for the file, different between builds.
+static uint64_t rom_content_check_code (path_t *path) {
+    static uint8_t buf[4096] __attribute__((aligned(16)));
+    FILE *f = fopen(path_get(path), "rb");
+    if (f == NULL) {
+        return 0;
+    }
+    setbuf(f, NULL);
+    mz_ulong crc = mz_crc32(0, NULL, 0);
+    size_t total = 0;
+    if (fseek(f, 0x1000, SEEK_SET) == 0) {
+        while (total < 0x10000) {
+            size_t n = fread(buf, 1, sizeof(buf), f);
+            if (n == 0) {
+                break;
+            }
+            crc = mz_crc32(crc, buf, n);
+            total += n;
+        }
+    }
+    long size = (fseek(f, 0, SEEK_END) == 0) ? ftell(f) : 0;
+    fclose(f);
+    if (total == 0) {
+        return 0;
+    }
+    return (((uint64_t) (uint32_t) (crc)) << 32) | ((uint64_t) (uint32_t) (size));
+}
+
+// SC64SS: libdragon's entry code from before it had its own boot code (2010 to early 2023)
+// began, for all those years, with the stack set from the memory-size word the retail boot
+// code leaves at 0x80000318: lui t0,0x8000; lw t0,0x318(t0); lui t1,0x7FFF; ori t1,t1,0xFFF0;
+// addu sp,t0,t1. Such a game then copies its own exception vectors over the routine's way in
+// and never comes up with it installed, so the routine stays out for it.
+static bool rom_old_libdragon_entry (path_t *path) {
+    static uint32_t code[64] __attribute__((aligned(16)));
+    static const uint32_t stack_words[5] = { 0x3C088000, 0x8D080318, 0x3C097FFF, 0x3529FFF0, 0x0109E821 };
+    FILE *f = fopen(path_get(path), "rb");
+    if (f == NULL) {
+        return false;
+    }
+    setbuf(f, NULL);
+    size_t n = 0;
+    if (fseek(f, 0x1000, SEEK_SET) == 0) {
+        n = fread(code, sizeof(uint32_t), 64, f);
+    }
+    fclose(f);
+    for (size_t i = 0; i + 5 <= n; i++) {
+        if (memcmp(&code[i], stack_words, sizeof(stack_words)) == 0) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// SC64SS: libdragon's boot code hands the game over with a `jr a0` whose delay slot sets the
+// stack pointer, between the boot code and the ELF header (the menu's boot code points that
+// jump at the routine's stub). The same search as boot.c's, on the file: the ELF header at a
+// 256-byte boundary within the first 128 KiB, the pair exactly once before it. A boot code
+// newer than this (nothing found, or more than one) keeps the routine out, so the game runs
+// as it always did.
+static bool rom_libdragon_handoff (path_t *path) {
+    static uint32_t buf[1024] __attribute__((aligned(16)));
+    FILE *f = fopen(path_get(path), "rb");
+    if (f == NULL) {
+        return false;
+    }
+    setbuf(f, NULL);
+    uint32_t elf = 0;
+    uint32_t found = 0;
+    uint32_t prev = 0;
+    for (uint32_t off = 0x1000; (off < 0x20000) && (elf == 0); off += sizeof(buf)) {
+        if ((fseek(f, off, SEEK_SET) != 0) || (fread(buf, sizeof(uint32_t), 1024, f) != 1024)) {
+            break;
+        }
+        for (uint32_t i = 0; i < 1024; i++) {
+            uint32_t w = buf[i];
+            if ((((off + (4 * i)) & 0xFF) == 0) && (w == 0x7F454C46UL)) {
+                elf = off + (4 * i);
+                break;
+            }
+            if ((prev == 0x00800008UL) && (((w & 0xFC1FFFFFUL) == 0x0000E825UL) || ((w & 0xFC1FFFFFUL) == 0x0000E821UL))) {
+                found++;
+            }
+            prev = w;
+        }
+    }
+    fclose(f);
+    return (elf != 0) && (found == 1);
+}
+
 rom_err_t rom_config_load (path_t *path, rom_info_t *rom_info) {
     FILE *f;
     rom_header_t rom_header;
