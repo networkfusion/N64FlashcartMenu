@@ -13,6 +13,7 @@ static char failure_message[255];
 static bool start_complete_restore;
 
 #define CONTROLLERPAK_BANK_SIZE 32768
+#define CONTROLLERPAK_SERIAL_SIZE 24
 
 static bool restore_controller_pak(int controller) {
     snprintf(failure_message, sizeof(failure_message), " ");
@@ -71,6 +72,11 @@ static bool restore_controller_pak(int controller) {
 
     debugf("Restoring Controller Pak: %ld bytes (%d banks)\n", filesize, total_banks);
 
+    static const uint16_t id_offsets[] = {0x20, 0x60, 0x80, 0xC0};
+    uint8_t existing_serial[CONTROLLERPAK_SERIAL_SIZE];
+    bool preserve_serial =
+        cpakfs_get_serial(controller, existing_serial) == 0;
+
     for (int bank = 0; bank < total_banks; bank++) {
         size_t bytesRead = fread(data, 1, CONTROLLERPAK_BANK_SIZE, fp);
         if (bytesRead == 0 && ferror(fp)) {
@@ -80,6 +86,31 @@ static bool restore_controller_pak(int controller) {
             return false;
         }
         if (bytesRead == 0 && feof(fp)) break; // empty trailing chunk (shouldn't happen)
+
+        if (bank == 0 && preserve_serial) {
+            for (size_t index = 0;
+                 index < sizeof(id_offsets) / sizeof(id_offsets[0]);
+                 index++) {
+                if (id_offsets[index] + 32 > bytesRead) {
+                    continue;
+                }
+
+                uint8_t *id_sector = data + id_offsets[index];
+                memcpy(id_sector, existing_serial, CONTROLLERPAK_SERIAL_SIZE);
+                uint16_t checksum = 0;
+                for (size_t word = 0; word < 14; word++) {
+                    checksum += (uint16_t)(
+                        ((uint16_t)id_sector[word * 2] << 8) |
+                        id_sector[word * 2 + 1]
+                    );
+                }
+                uint16_t inverse_checksum = (uint16_t)(0xFFF2 - checksum);
+                id_sector[28] = (uint8_t)(checksum >> 8);
+                id_sector[29] = (uint8_t)checksum;
+                id_sector[30] = (uint8_t)(inverse_checksum >> 8);
+                id_sector[31] = (uint8_t)inverse_checksum;
+            }
+        }
 
         int written = cpak_write((joypad_port_t)controller, (uint8_t)bank, 0, data, bytesRead);
         if (written < 0) {
