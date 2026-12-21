@@ -83,5 +83,7 @@ Certain flashcarts support the ability to use the N64 `RESET` button for re-load
 > [!TIP]
 > if a USB cable is connected to the flashcart, the last game will continue to be re-loaded. If debugging the menu, make sure this option is off!
 
-Fast Rebooting a 64DD disk once will result in a blank screen. Twice will return to menu. This is expected until disk swapping is implemented.
+Fast rebooting a 64DD disk once can show a blank screen; twice returns to the
+menu. Disk swapping is available experimentally and requires an NTSC-region
+console.
 This setting is OFF by default.

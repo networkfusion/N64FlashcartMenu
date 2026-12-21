@@ -1,4 +1,6 @@
 ## Menu information
+Open **START → Menu information** to record the installed menu version and build
+timestamp when requesting support.
 ![N64FlashcartMenu menu information](./images/menu-information.png "N64FlashcartMenu menu information")  
 > [!NOTE]
 > The three-tab information display is available in newer menu versions. Older versions show Menu, Flashcart, and N64 information as separate entries in the Settings menu.

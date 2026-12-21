@@ -14,12 +14,15 @@ Emulators should be added to the `sd:/menu/emulators/` directory on the SD card.
 | **Game Boy Color** | [gb64](https://lambertjamesd.github.io/gb64/romwrapper/romwrapper.html) by *lambertjamesd* ("Download Emulator" button) | `.gbc` | `gbc.v64` |
 | **SMS / Game Gear / SG-1000** | [smsPlus64](https://github.com/fhoedemakers/smsplus64/releases) by *fhoedemakers* | `.sms` `.gg` `.sg` | `smsPlus64.z64` |
 | **Fairchild Channel F** | [Press-F-Ultra](https://github.com/celerizer/Press-F-Ultra/releases) by *celerizer* | `.chf` | `Press-F.z64` |
-| **ZX Spectrum** | *TBD* | `.rzx` | `zx-spectrum.z64` |
-| **Microsoft MSX** | *TBD* | `.mx1` `.mx2` | `msx.z64` |
 | **Developer** | *Developer* | `.emu` | `dev_emu.z64` |
 
 > [!WARNING]
 > **NES**: [Neon64 v1.2/v0.3c](https://hcs64.com/neon64.html) in-game autosaves may fail (work around using save states).
+
+Additional systems such as ZX Spectrum and MSX require manually supplied
+compatible emulator cores and configuration. They are not part of the
+documented supported set until a compatible core and repeatable test procedure
+are published.
 
 ## Per-emulator overrides
 
@@ -47,13 +50,6 @@ rom = smsPlus64.z64
 
 [channelf]
 rom = Press-F.z64
-
-[zxspectrum]
-rom = zx-spectrum.z64
-
-[msx]
-rom = ULTRAMSX.V64
-rom_offset = 0x2DF48
 
 [dev]
 rom = myemutype.z64         ; emulator filename inside /menu/emulators/ , still uses the global `.emu` type for ROMs

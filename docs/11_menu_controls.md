@@ -1,34 +1,68 @@
-## Basic Controls
-All menu interactions are performed using the controller and its associated buttons.
-![Controller button layout](./images/controller.png "Controller button layout") 
+# Basic Controls
 
-### File Browser
-See [File Browser operations](31_file_browser.md) for additional information.
+All navigation uses a standard controller in Controller 1.
 
-#### Fast scroll
-Press either the `C-Up` or `C-Down` buttons to scroll by pages, rather than by elements.
+![Controller button layout](./images/controller.png "Controller button layout")
 
-#### Menu settings
-Press the `START` button on the browser screen to open the Settings window.  
-![Main context menu](./images/main-context-menu.png "Main context menu")  
-From here you can edit some of the N64FlashcartMenu settings, see information about either the console, the flashcart you are using or N64FlashcartMenu itself, and if your cart has Real-Time Clock (RTC) support, you can also change its date and time.
+<!-- SCREENSHOT NEEDED: annotated browser screen showing START, R, and tab controls. -->
 
-#### File options
-Press the `R` button to open the Browser Options window. Here you can see a ROM's properties, delete it from your SD card or establish the default folder 
-where N64FlashcartMenu's browser will start in future boots.
+## Quick reference
 
-#### Additional ROM information
-<!-- Could use a sample screenshot here -->
-Press either the `L` or `Z` button on the ROM information screen to open an additional window that will show additional information about the currently 
-selected ROM file, such as its endianness, regional variant, set clock rate, and much more.
+| Screen/action | Control |
+| --- | --- |
+| Select or open | `A` |
+| Back or cancel | `B` |
+| Change files/settings | D-pad or C buttons |
+| Fast scroll through lists | `C-Up` / `C-Down` |
+| Switch browser tabs | `C-Left` / `C-Right` |
+| Open the main menu | `START` |
+| Open file or ROM options | `R` |
+| Show extra ROM information | `L` or `Z` |
 
-### 64DD-related
+## File Browser
 
-#### Expansion disks
-To load an expansion disk (such as F-Zero X), first browse to the N64 ROM and load it (**but not start it!**), then browse to the 64DD expansion file and press either the `L` or `Z` button.
+- Highlight a file or folder with the directional buttons.
+- Press `A` to open a folder or launch a supported file.
+- Press `C-Left` / `C-Right` to switch between Files, Favorites, and History.
+- Press `R` for file operations such as properties, delete, default folder, or archive extraction.
+- Press `START` to open the main menu.
 
-> [!TIP]
-> Before pressing the `L` or `Z` button, press the `R` button and add the combination (ROM + Expansion disk) to your favorites.
+See [File Browser](./31_file_browser.md) for supported files and detailed operations.
 
-#### Disk swapping
-This feature is not currently available in N64FlashcartMenu.
+## ROM information screen
+
+- Press `A` to launch the selected ROM.
+- Press `B` to return to the browser.
+- Press `L` or `Z` for additional ROM details.
+- Press `START` for ROM-specific information and options.
+
+## Settings Editor
+
+- Press `START` in the File Browser.
+- Choose **Menu settings**.
+- Switch tabs with D-pad/C Left and Right.
+- Select settings with Up and Down.
+- Press `A` to review and confirm a change.
+- Press `B` to leave without applying it.
+
+## Controller Pak Manager
+
+The Manager supports switching controllers with D-pad/C Left and Right, selecting
+notes with Up and Down, and backing up/restoring data through on-screen actions.
+See [Controller Paks](./15_controller_paks.md) for the full workflow.
+
+## 64DD expansion disks
+
+For a ROM plus expansion disk:
+
+1. Open the base ROM information screen, but do not launch it.
+2. Return to the browser and select the expansion disk.
+3. Press `L` or `Z` to start the paired ROM and disk.
+
+When a 64DD disk is running, place up to three compatible `.ndd` swap disks in
+the same folder as the primary disk. N64FlashcartMenu discovers and loads them
+automatically. Press the flashcart button to eject the current disk, select the
+next disk, and reboot when the new disk is ready.
+
+> [!WARNING]
+> Disk swapping is experimental and currently requires an NTSC-region console.

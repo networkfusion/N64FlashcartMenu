@@ -8,7 +8,8 @@ To use commercial N64 game art images and ROM metadata, place your files within 
 > As a starting point, here is a link to the latest, supported menu metadata: [Metadata link](https://github.com/n64-tools/n64-flashcart-menu-metadata/releases), just extract the zip to the `sd:/menu/` folder.
 
 > [!WARNING]
-> Updating older menu versions (pre 0.3.0) will not show boxart anymore. Game boxart is now stored in `sd:/menu/metadata/`, rather than the previous `sd:/menu/boxart/` folder, and now includes ROM metadata. Please update your folder name and structure/content to ensure compatibility.
+> If box art from an older setup stopped appearing, move it from
+> `sd:/menu/boxart/` to the current `sd:/menu/metadata/` structure.
 
 On the ROM load screen, you can cycle through available images using the **D-pad left**/**C-pad left** and **D-pad right**/**C-pad right** buttons. The menu will display any available images from the list above, skipping images that don't exist.
 

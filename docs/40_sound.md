@@ -1,9 +1,10 @@
-## Menu Sound effects
-The N64FlashcartMenu has the ability to play sound effects during navigation. It is not currently possible to customize them.
-It is disabled by default but can be enabled from the N64FlashcartMenu settings menu.
+## Menu sound effects
+N64FlashcartMenu can play sound effects during navigation. They are not
+user-customizable and are disabled by default; enable them in **Menu settings**.
 
-## Menu Background music
-The N64FlashcartMenu does not currently support custom background music, but does contain an addictive tune out the box. It is disabled by default but can be enabled from the N64FlashcartMenu settings menu.
+## Menu background music
+The menu includes four built-in background tracks. Background music and the
+selected track are configured in **Menu settings**.
 
-## Playing music
-MP3 and FLAC playback is supported, see [Music Player](./41_mp3_player.md)
+## Playing music files
+For user-provided MP3 and FLAC playback, see [Music Player](./41_mp3_player.md).

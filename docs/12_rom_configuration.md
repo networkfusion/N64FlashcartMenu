@@ -12,7 +12,14 @@ The N64FlashcartMenu allows overriding the ROM's database through the Rom Info m
 
 ### Homebrew Header
 The N64FlashcartMenu fully supports the [homebrew header](https://n64brew.dev/wiki/ROM_Header#Advanced_Homebrew_ROM_Header)
-ROM's that use this do not need to be in the internal database and are automatically setup using its suggested settings.
+for homebrew ROMs. ROMs that include this header do not need to be present in the
+menu's internal commercial-game database: the menu reads the ROM's declared
+title, CIC/save requirements, and other supported launch metadata automatically.
+
+Examples of homebrew projects that use this workflow include **Phazer64** and
+other games/tools built with the libdragon/RDK homebrew header. A homebrew
+release still needs to embed the header correctly; the menu does not treat every
+file with a `.z64` extension as a homebrew-header ROM.
 
 ### Available Manual Overrides
 Overrides will be stored in a file `<rom name>.ini` adjacent to the ROM.

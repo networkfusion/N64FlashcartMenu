@@ -1,6 +1,7 @@
 ## Music Player
-<!-- Needs a screenshot of the Music player -->
 The N64FlashcartMenu includes a Music Player that can read MP3 and FLAC files from the SD Card. MP3 sound files should have a sample rate of 44100 Hz or higher.
+
+<!-- SCREENSHOT NEEDED: Music Player screen with title, metadata, progress, and playback controls. -->
 
 Whilst in the menu, select a music file in the File Browser to go to the Music Player screen, where the audio playback will begin immediately. ID3 metadata is displayed when available and Embedded cover art (PNG, JPEG) is shown when using an Expansion Pak.
 

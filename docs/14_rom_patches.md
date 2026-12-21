@@ -1,4 +1,7 @@
 ## ROM Patches (Hacks, Fan Translations, etc.)
+> [!NOTE]
+> Applying a patch and exporting the patched ROM are separate operations.
+> Exporting creates a persistent ROM file on the SD card. (Hacks, Fan Translations, etc.)
 
 > [!TIP]
 > The preferred workflow is to patch ROMs offline before copying them to the flashcart. You can use various offline and online utilities such as the [hack64 online patcher](https://hack64.net/tools/patcher.php).

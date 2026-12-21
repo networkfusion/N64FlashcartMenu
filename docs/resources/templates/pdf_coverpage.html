@@ -1,17 +1,21 @@
-<style>    
+<style>
 @media print {
-    @page {
-        margin: 0 !important;
-    }
-    body {
-        -webkit-print-color-adjust: exact;
-        -moz-print-color-adjust: exact;
-        -ms-print-color-adjust: exact;
-        print-color-adjust: exact;
-    }
+  @page { margin: 0; }
+  html, body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
 }
 </style>
-<div style='background-color: darkblue; width: 100%; height: 100%; display: flex; flex-direction: column'>
-  <p style='flex: 1'></p>
-  <h1 style='align-self: end; margin: 1rem 2rem; color: antiquewhite'>N64 Flashcart Menu</h1>
+<div style="box-sizing:border-box; width:100%; height:100%; padding:18mm; background:#12355b; color:#fff; display:flex; flex-direction:column; font-family:Arial, sans-serif;">
+  <div style="font-size:11pt; letter-spacing:.12em; text-transform:uppercase; color:#bfe4ff;">User manual</div>
+  <div style="flex:1"></div>
+  <h1 style="margin:0; font-size:34pt; color:#fff;">N64 Flashcart Menu</h1>
+  <p style="margin:4mm 0 0; font-size:15pt; color:#dceeff;">Install. Explore. Play.</p>
+  <div style="margin-top:14mm; border-top:1px solid #7fb4df; padding-top:6mm; font-size:10pt; color:#bfe4ff;">
+    Current documentation for supported N64 flashcarts
+  </div>
 </div>

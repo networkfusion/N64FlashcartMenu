@@ -1,105 +1,131 @@
-## Initial Setup of an SD Card
+# Getting Started: SD Card Setup
 
-### First steps
-Insert the (Micro) SD card to your PC and ensure it is properly formatted to be compatible with your flashcart.
+This page gets you from a new download to a bootable menu and your first game.
 
-#### Preparations for SC64
+## What you need
+
+- A supported flashcart: SummerCart64 or 64Drive
+- A compatible Micro SD or SD card
+- A computer that can read the card
+- The latest N64FlashcartMenu release for your flashcart
+- At least one compatible N64 ROM
+
+## 1. Prepare the card
+
+Use an MBR-formatted FAT32 or exFAT card. Most cards are already suitable and
+do not need reformatting.
+
+> [!IMPORTANT]
+> Formatting erases the card. Copy any existing saves, ROMs, and settings to
+> your computer before changing the filesystem.
+
+<!-- SCREENSHOT NEEDED: annotated SD-card root for SC64 showing sc64menu.n64 and Games/ menu/ folders. -->
+
+## 2. Install the correct menu file
+
+### SummerCart64
+
+1. Download `sc64menu.n64` from the
+   [latest release](https://github.com/n64brew/N64FlashcartMenu/releases/).
+2. Put it in the root of the Micro SD card.
+3. Check the battery orientation before closing the cartridge.
 
 > [!CAUTION]
-> Install the battery correctly, most issues encountered are due to the positive battery terminals being bent due to forced insertion.
-> A quick video tutorial on correct insertion can be found here:  
-> [![Video tutorial](https://img.youtube.com/vi/LV5Aj_P3U_E/default.jpg)](https://www.youtube.com/shorts/LV5Aj_P3U_E)
+> Forcing the battery into SummerCart64 can flatten the positive terminals.
+> [Watch the battery installation video](https://www.youtube.com/shorts/LV5Aj_P3U_E).
 
 > [!TIP]
-> Most (Micro) SD cards are factory formatted to FAT32 or EXFAT with MBR partition and don't require re-formatting.
+> A [quick installation video](https://www.youtube.com/shorts/IGX0XXf0wgo) is
+> also available.
 
-- Download the latest `sc64menu.n64` file from the [releases](https://github.com/n64brew/N64FlashcartMenu/releases/) page, then place it in the root directory of your Micro SD card.
-- Place your ROM files on the Micro SD card, **in any folder except the root directory `menu` folder**.
-- Remove the Micro SD Card from your computer and insert it into the SC64. 
+### 64Drive
 
-### Advanced Steps
-Advanced steps are optional, which adds additional capabilities.
+1. Install the latest compatible
+   [64Drive firmware](https://64drive.retroactive.be/support.php).
+2. Download `menu.bin` from the
+   [latest release](https://github.com/n64brew/N64FlashcartMenu/releases/).
+3. Put it in the root of the SD card.
 
-> [!TIP]
-> Files and folders with the "hidden" property, will also be hidden in the menu by default.
+## 3. Add your ROMs
 
-#### Add Boxart support
-See the [Boxart](./19_gamepak_boxart.md) page.
+Create folders for your games, such as `Games\` or `Homebrew\`, and copy supported
+ROMs into them. You can use nested folders.
 
-#### Add Emulator support
-See the [Emulators](./18_emulators.md) page.
+Do not put your ROMs inside the reserved `menu\` folder.
 
-#### Add 64DD Disk support
-See the [64DD](./17_64dd.md) page.
+## 4. Boot and launch
 
-### So what could the layout of the SD card look like?
+1. Safely eject the card from the computer.
+2. Insert it into the flashcart.
+3. Power on the Nintendo 64.
+4. Use the controller to select a folder, then a ROM.
+5. Press `A` to open the ROM information screen.
+6. Press `A` again to launch, or `B` to return.
+
+<!-- SCREENSHOT NEEDED: first browser screen after a successful install, with one folder and one ROM highlighted. -->
+
+See [Basic Controls](./11_menu_controls.md) for the complete control guide.
+
+## Suggested card layout
+
 ```plaintext
 SD:\
-│
-├── sc64menu.n64
-│
-│
-├── menu\
-│   │
-│   ├── metadata\
-│   │    ├── N\G\E\E\boxart_front.png
-│   │    ├── N\G\E\E\boxart_back.png
-│   │    ├── N\G\E\E\metadata.ini
-│   │    ├── N\G\E\description.txt
-│   │    └── homebrew\myromname\boxart_front.png
-│   │
-│   ├── 64ddipl\
-│   │    ├── NDDE0.n64
-│   │    ├── NDDJ2.n64
-│   │    └── NDXJ0.n64
-│   │    
-│   └── emulators\
-│        ├── neon64bu.rom
-│        ├── sodium64.z64
-│        ├── gb.v64
-│        ├── gbc.v64
-│        ├── smsPlus64.z64
-│        └── Press-F.z64
-│
-├── (a rom).z64
-├── (a rom).n64
-├── (some folder with ROMs)\
-        │   └── (some folder with ROMs)\
-        |       └── (some supported ROM files)
-        │
-        ├── (some supported ROM files)
-        |
-        └── (some folder with 64DD disk images)\
-            └── (some 64DD disk images)
+├── sc64menu.n64            (SummerCart64) OR menu.bin (64Drive)
+├── Games\
+│   ├── Game One.z64
+│   ├── Game Two.n64
+│   └── saves\
+│       ├── Game One.sav
+│       └── Game Two.sav
+├── Homebrew\
+│   └── My Homebrew.z64
+└── menu\
+    ├── metadata\
+    ├── 64ddipl\
+    └── emulators\
 ```
 
+## Recommended feature folders
 
-## Save Files
-All save files (whether `FlashRam`, `SRAM` or `EEPROM`) will be read from a `/saves` folder located **in the same directory as the ROM** 
-and they must share the same file name, but use the `.sav` extension. `.sav` files will be created and modified whenever a ROM file saves to 
-the "cartridge save memory".
+The menu can launch a ROM with just the menu file and ROMs on the card. The
+folders below enable important N64FlashcartMenu features and are recommended
+when you want to use them:
+
+- `menu\metadata\` — [box art, descriptions, and game metadata](./19_gamepak_boxart.md)
+- `menu\emulators\` — [NES, SNES, Game Boy, and other emulator cores](./18_emulators.md)
+- `menu\64ddipl\` — [64DD IPL files and disk emulation](./17_64dd.md)
+- Custom background images — [personalize the menu](./16_background_images.md)
+
+Create them as needed; they are enhancements to a basic ROM-only installation.
+
+## Save files
+
+Flash memory, SRAM, and EEPROM saves are stored as `.sav` files. When
+**Use Saves Folder** is enabled, the menu creates a `saves\` folder alongside
+the ROM:
 
 ```plaintext
-├── (some folder with ROMs)\
-    ├── a_rom.z64
-    ├── b_rom_whatever.n64
-    └── saves\
-        ├── a_rom.sav
-        └── b_rom_whatever.sav
+Games\
+├── a_rom.z64
+└── saves\
+    └── a_rom.sav
 ```
 
-### Transferring saves from an ED64 or emulator
-If you are transferring a file from a different flashcart, such as the ED64, or an emulator you must change the file extension to `sav`. 
-For example, a save file called `Glover (USA).eep` should have its extension changed to `Glover (USA).sav` to work with N64FlashcartMenu.
+The save uses the ROM filename and `.sav` extension.
+
+### Moving saves from another device
+
+Rename compatible saves to use the ROM's filename and the `.sav` extension.
+For example, `Glover.eep` becomes `Glover.sav`.
 
 > [!CAUTION]
-> Saves created with certain emulator versions, or created for a different ROM version (as in revisions of the same game), or region (as in between NTSC and PAL versions of a same game) may be incompatible.
+> A save may be incompatible if its ROM revision or region differs. Some
+> transfers also require byte-order conversion or padding to the expected size.
+> [N64SaveConverter](https://github.com/Ninjiteu/N64SaveConverter) can help.
 
-Dependent on the original save, you may need to correct the byte order and/or pad/trim the files to their expected size:
+## Before you play
 
-> [!TIP]
-> Use a tool such as [Ninjiteu's N64SaveConverter](https://github.com/Ninjiteu/N64SaveConverter).
-> Certain files may need parsing multiple times.
-
-### Recommended Action
-- Make sure you regularly back up important files from the SD Card to your computer to avoid accidental loss.
+- Back up the SD card regularly.
+- Safely eject it from the computer before inserting it into the N64.
+- If a ROM needs special settings, see [ROM Configuration](./12_rom_configuration.md).
+- For startup or loading problems, see the [FAQ](./81_faq.md).
