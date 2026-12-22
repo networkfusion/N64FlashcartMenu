@@ -602,7 +602,7 @@ static void pro_put_u32 (uint8_t *output, uint32_t value) {
 }
 
 /**
- * @brief Read selected firmware, maximum ROM size, or 3.3 V supply values.
+ * @brief Read selected firmware, maximum ROM size, or battery voltage values.
  */
 ed64_pro_ll_error_t ed64_pro_ll_get_sys_info (
     const uint32_t *ids,

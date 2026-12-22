@@ -653,7 +653,7 @@ static void power_on (void) {
     memset(&pro_ll, 0, sizeof(pro_ll));
     memset(&pro_diagnostics, 0, sizeof(pro_diagnostics));
     memset(&pro_runtime, 0, sizeof(pro_runtime));
-    memset(&pro_voltage, 0, sizeof(pro_voltage));
+    memset(&pro_battery_voltage, 0, sizeof(pro_battery_voltage));
     mock.voltage_bcd = 0x0330;
     memset(pro_error_message, 0, sizeof(pro_error_message));
     pro_attempt_start = 0;
@@ -1710,16 +1710,16 @@ static void test_voltage_get_info (void) {
     power_on();
     identify();
     uint16_t output = 0xBEEF;
-    TEST_CHECK(pro_get_voltage(&output) == FLASHCART_OK && output == 3300);
+    TEST_CHECK(pro_get_battery_voltage(&output) == FLASHCART_OK && output == 3300);
     const uint8_t frame[] = {0x2B, 0xD4, 0x84, 0x7B, 0x10, 1, 0, 0, 0, 135};
     TEST_CHECK(mock.tx_count == sizeof(frame) && memcmp(mock.tx_bytes, frame, sizeof(frame)) == 0);
     TEST_CHECK(mock.info_requests == 1 && mock.status_requests == 0 && mock.nresp_requests == 0);
     TEST_CHECK(mock.rx_count == 0);
     unsigned accesses = mock.accesses;
-    TEST_CHECK(pro_get_voltage(&output) == FLASHCART_OK && output == 3300 && mock.accesses == accesses);
-    mock.now = pro_voltage.ticks + TICKS_FROM_MS(PRO_VOLTAGE_REFRESH_MS);
+    TEST_CHECK(pro_get_battery_voltage(&output) == FLASHCART_OK && output == 3300 && mock.accesses == accesses);
+    mock.now = pro_battery_voltage.ticks + TICKS_FROM_MS(PRO_VOLTAGE_REFRESH_MS);
     mock.voltage_bcd = 0x0328;
-    TEST_CHECK(pro_get_voltage(&output) == FLASHCART_OK && output == 3280 && mock.info_requests == 2);
+    TEST_CHECK(pro_get_battery_voltage(&output) == FLASHCART_OK && output == 3280 && mock.info_requests == 2);
     TEST_CHECK(mock.tx_count == 2 * sizeof(frame) && memcmp(mock.tx_bytes + sizeof(frame), frame, sizeof(frame)) == 0);
 }
 
@@ -1731,22 +1731,22 @@ static void test_voltage_get_info_faults (void) {
             identify();
             uint16_t output = 0xBEEF;
             if (after_sample) {
-                TEST_ASSERT(pro_get_voltage(&output) == FLASHCART_OK);
-                mock.now = pro_voltage.ticks + TICKS_FROM_MS(PRO_VOLTAGE_REFRESH_MS);
+                TEST_ASSERT(pro_get_battery_voltage(&output) == FLASHCART_OK);
+                mock.now = pro_battery_voltage.ticks + TICKS_FROM_MS(PRO_VOLTAGE_REFRESH_MS);
             }
             mock.info_reply_limit = length;
             mock.info_trailing = length == 4;
             mock.tick_step = TICKS_FROM_MS(1) / 8;
             output = 0xBEEF;
-            TEST_CHECK(pro_get_voltage(&output) == FLASHCART_ERR_INT && output == 0xBEEF);
+            TEST_CHECK(pro_get_battery_voltage(&output) == FLASHCART_ERR_INT && output == 0xBEEF);
             ed64_pro_ll_failure_t failure = *ed64_pro_ll_get_failure();
             TEST_CHECK(length == 4 ? failure.code == ED64_PRO_LL_TRAILING_DATA : is_deadline_error(failure.code));
             TEST_CHECK(failure.transferred == length);
             TEST_CHECK(mock.info_requests == after_sample + 1);
             unsigned accesses = mock.accesses;
             /* Even an unexpired successful cache cannot mask the terminal fault. */
-            pro_voltage.result = FLASHCART_OK;
-            TEST_CHECK(pro_get_voltage(&output) == FLASHCART_ERR_INT && output == 0xBEEF);
+            pro_battery_voltage.result = FLASHCART_OK;
+            TEST_CHECK(pro_get_battery_voltage(&output) == FLASHCART_ERR_INT && output == 0xBEEF);
             bool pressed = true;
             TEST_CHECK(pro_get_button_state(&pressed) == FLASHCART_ERR_INT && pressed);
             TEST_CHECK(mock.accesses == accesses);
