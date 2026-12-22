@@ -58,6 +58,7 @@ static struct {
 } pro_runtime;
 
 static ed64_pro_diagnostics_t pro_diagnostics;
+static flashcart_t flashcart_ed64_pro;
 static uint32_t pro_attempt_start;
 static uint32_t pro_attempt_deadline;
 static uint32_t pro_phase_start;
@@ -387,6 +388,7 @@ static flashcart_err_t pro_init (void) {
         if (!pro_decode_firmware(values[0], &pro_diagnostics.firmware_version) || values[1] == 0) {
             return FLASHCART_ERR_INT;
         }
+        flashcart_ed64_pro.rom_write_capacity = pro_diagnostics.rom_capacity;
         flashcart_firmware_version_t version = pro_diagnostics.firmware_version;
         pro_diagnostics.info_result =
             version.major < 26 || (version.major == 26 && version.minor < 1014) ? FLASHCART_ERR_OUTDATED : FLASHCART_OK;
@@ -487,7 +489,8 @@ static const char *pro_get_name (void) {
 static bool pro_has_feature (flashcart_features_t feature) {
     return feature == FLASHCART_FEATURE_AUTO_CIC || feature == FLASHCART_FEATURE_AUTO_REGION
         || feature == FLASHCART_FEATURE_SAVE_WRITEBACK || feature == FLASHCART_FEATURE_RTC
-        || feature == FLASHCART_FEATURE_64DD || feature == FLASHCART_FEATURE_DIAGNOSTIC_DATA;
+        || feature == FLASHCART_FEATURE_64DD || feature == FLASHCART_FEATURE_DIAGNOSTIC_DATA
+        || feature == FLASHCART_FEATURE_ROM_PATCH_FILE;
 }
 
 /** @brief Return cached information without MCU traffic. */
@@ -1012,6 +1015,12 @@ static flashcart_err_t pro_load_rom (char *rom_path, flashcart_progress_callback
     return result;
 }
 
+static flashcart_err_t pro_read_rom_bytes (uint32_t rom_offset, void *data, uint32_t data_size) {
+    return flashcart_read_rom_bytes(
+        0x10000000u, pro_diagnostics.rom_capacity, rom_offset, data, data_size
+    ) ? FLASHCART_OK : FLASHCART_ERR_ARGS;
+}
+
 /** @brief Validate and read an open auxiliary file into cartridge ROM memory. */
 static flashcart_err_t pro_read_file (FIL *file, uint32_t rom_offset, uint32_t file_offset) {
     if (file_offset > f_size(file) || f_size(file) - file_offset > pro_diagnostics.rom_capacity - rom_offset) {
@@ -1323,6 +1332,7 @@ static flashcart_t flashcart_ed64_pro = {
     .get_firmware_version = pro_get_firmware_version,
     .get_name = pro_get_name,
     .load_rom = pro_load_rom,
+    .read_rom = pro_read_rom_bytes,
     .load_file = pro_load_file,
     .load_save = pro_load_save,
     .load_64dd_ipl = pro_load_64dd_ipl,

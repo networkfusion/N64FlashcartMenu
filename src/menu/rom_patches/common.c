@@ -1,6 +1,13 @@
 #include <string.h>
+#include <limits.h>
 
 #include "internal.h"
+
+static FILE *rom_patch_output_file;
+
+void rom_patch_set_output_file(FILE *output) {
+    rom_patch_output_file = output;
+}
 
 bool rom_patch_read_exact(FILE *file, void *buffer, size_t size) {
     return fread(buffer, 1, size, file) == size;
@@ -188,7 +195,14 @@ bool rom_patch_output_flush(rom_patch_output_t *output) {
         }
         output->detect_target_order = false;
     }
-    if (!rom_patch_write_source_order_bytes(
+    if (rom_patch_output_file) {
+        if (output->offset > LONG_MAX ||
+            fseek(rom_patch_output_file, (long)output->offset, SEEK_SET) != 0 ||
+            fwrite(output->data, 1, output->size, rom_patch_output_file) != output->size) {
+            output->io_error = true;
+            return false;
+        }
+    } else if (!rom_patch_write_source_order_bytes(
             (uint32_t)output->offset,
             output->data,
             output->size,
@@ -250,14 +264,20 @@ bool rom_patch_output_target_copy(
             if (source_offset < output->offset && chunk > output->offset - source_offset) {
                 chunk = (uint32_t)(output->offset - source_offset);
             }
-            if (chunk == 0 ||
-                !rom_patch_read_cart_order_bytes(
+            bool read_ok;
+            if (rom_patch_output_file) {
+                read_ok = source_offset <= LONG_MAX &&
+                    fseek(rom_patch_output_file, (long)source_offset, SEEK_SET) == 0 &&
+                    fread(scratch, 1, chunk, rom_patch_output_file) == chunk;
+            } else {
+                read_ok = rom_patch_read_cart_order_bytes(
                     (uint32_t)source_offset,
                     scratch,
                     chunk,
                     output->byte_swap
-                ) ||
-                !rom_patch_output_write(output, scratch, chunk)) {
+                );
+            }
+            if (chunk == 0 || !read_ok || !rom_patch_output_write(output, scratch, chunk)) {
                 return false;
             }
         }

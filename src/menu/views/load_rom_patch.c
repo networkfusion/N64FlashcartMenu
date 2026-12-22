@@ -2,6 +2,7 @@
 #include <fatfs/ff.h>
 #include "../cart_load.h"
 #include "../rom_patch_info.h"
+#include "../rom_patches/internal.h"
 #include "../sound.h"
 #include "utils/fs.h"
 #include "views.h"
@@ -10,6 +11,7 @@ static bool load_pending;
 static bool show_expansion_pak_warning;
 static uint32_t patched_rom_size;
 static bool save_after_patch;
+static bool patch_output_file;
 static path_t *patched_rom_output_path;
 static path_t *patched_rom_final_path;
 static path_t *patched_rom_backup_path;
@@ -25,6 +27,19 @@ static void draw_saving_patched_rom(float progress);
 static void finish_boot(menu_t *menu);
 static void apply_save_and_boot(menu_t *menu, void *arg);
 static void draw_progress(float progress);
+
+static cart_load_err_t load_patched_file(menu_t *menu, path_t *rom_path) {
+    path_t *original_path = menu->load.rom_path;
+    rom_endianness_t original_endianness = menu->load.rom_info.endianness;
+    menu->load.rom_path = rom_path;
+    menu->load.rom_info.endianness = ENDIANNESS_BIG;
+    cart_load_err_t err = cart_load_n64_rom(menu, draw_progress);
+    menu->load.rom_path = original_path;
+    if (err != CART_LOAD_OK) {
+        menu->load.rom_info.endianness = original_endianness;
+    }
+    return err;
+}
 
 static void draw_preparing_patched_rom(float progress) {
     sound_poll();
@@ -177,10 +192,20 @@ static component_context_menu_t rom_patch_options_context_menu = { .list = {
     COMPONENT_CONTEXT_MENU_LIST_END,
 }};
 
+static component_context_menu_t rom_patch_file_options_context_menu = { .list = {
+    {.text = "Set CIC Type", .submenu = &set_cic_type_context_menu},
+    {.text = "Set Save Type", .submenu = &set_save_type_context_menu},
+    {.text = "Set TV Type", .submenu = &set_tv_type_context_menu},
+    {.text = "Clear RDRAM on boot", .submenu = &set_clear_rdram_context_menu},
+    {.text = "Add to favorites", .action = add_favorite},
+    COMPONENT_CONTEXT_MENU_LIST_END,
+}};
+
 static component_context_menu_t *get_options_context_menu(menu_t *menu) {
-    return menu->load.rom_patch_rom_selected
-        ? &rom_patch_options_context_menu
-        : &patch_options_context_menu;
+    if (!menu->load.rom_patch_rom_selected) return &patch_options_context_menu;
+    return flashcart_has_feature(FLASHCART_FEATURE_ROM_PATCH_FILE)
+        ? &rom_patch_file_options_context_menu
+        : &rom_patch_options_context_menu;
 }
 
 static int get_cic_selection(menu_t *menu) {
@@ -298,6 +323,26 @@ static bool create_patched_rom_output(menu_t *menu, uint32_t target_size) {
         return false;
     }
 
+    if (patch_output_file) {
+        FILE *output = fopen(path_get(temporary_path), "w+b");
+        if (!output || fclose(output) != 0) {
+            snprintf(
+                patched_rom_export_error,
+                sizeof(patched_rom_export_error),
+                "Couldn't create temporary patched ROM file"
+            );
+            remove(path_get(temporary_path));
+            path_free(backup_path);
+            path_free(temporary_path);
+            path_free(output_path);
+            return false;
+        }
+        patched_rom_output_path = temporary_path;
+        patched_rom_final_path = output_path;
+        patched_rom_backup_path = backup_path;
+        return true;
+    }
+
     FIL output;
     result = f_open(
         &output,
@@ -355,69 +400,71 @@ static void discard_patched_rom_output(void) {
 }
 
 static bool save_patched_rom(menu_t *menu) {
-    FIL output;
-    FRESULT result = f_open(&output, strip_fs_prefix(path_get(patched_rom_output_path)), FA_WRITE);
-    if (result != FR_OK) {
-        snprintf(
-            patched_rom_export_error,
-            sizeof(patched_rom_export_error),
-            "Couldn't reopen patched ROM on SD (FatFs %d)",
-            result
-        );
-        discard_patched_rom_output();
-        return false;
-    }
-
-    uint8_t data[4 * 1024];
-    uint32_t offset = 0;
-    bool ok = true;
-    while (offset < patched_rom_size) {
-        uint32_t chunk = patched_rom_size - offset < sizeof(data)
-            ? patched_rom_size - offset
-            : sizeof(data);
-        flashcart_err_t read_err = flashcart_read_rom(offset, data, chunk);
-        if (read_err != FLASHCART_OK) {
+    if (!patch_output_file) {
+        FIL output;
+        FRESULT result = f_open(&output, strip_fs_prefix(path_get(patched_rom_output_path)), FA_WRITE);
+        if (result != FR_OK) {
             snprintf(
                 patched_rom_export_error,
                 sizeof(patched_rom_export_error),
-                "Couldn't read patched ROM at 0x%08lX (error %d)",
-                (unsigned long)offset,
-                read_err
+                "Couldn't reopen patched ROM on SD (FatFs %d)",
+                result
             );
-            ok = false;
-            break;
+            discard_patched_rom_output();
+            return false;
         }
-        UINT written = 0;
-        result = f_write(&output, data, chunk, &written);
-        if (result != FR_OK || written != chunk) {
+
+        uint8_t data[4 * 1024];
+        uint32_t offset = 0;
+        bool ok = true;
+        while (offset < patched_rom_size) {
+            uint32_t chunk = patched_rom_size - offset < sizeof(data)
+                ? patched_rom_size - offset
+                : sizeof(data);
+            flashcart_err_t read_err = flashcart_read_rom(offset, data, chunk);
+            if (read_err != FLASHCART_OK) {
+                snprintf(
+                    patched_rom_export_error,
+                    sizeof(patched_rom_export_error),
+                    "Couldn't read patched ROM at 0x%08lX (error %d)",
+                    (unsigned long)offset,
+                    read_err
+                );
+                ok = false;
+                break;
+            }
+            UINT written = 0;
+            result = f_write(&output, data, chunk, &written);
+            if (result != FR_OK || written != chunk) {
+                snprintf(
+                    patched_rom_export_error,
+                    sizeof(patched_rom_export_error),
+                    "Couldn't write patched ROM at 0x%08lX (%u/%lu, FatFs %d)",
+                    (unsigned long)offset,
+                    (unsigned int)written,
+                    (unsigned long)chunk,
+                    result
+                );
+                ok = false;
+                break;
+            }
+            offset += chunk;
+            draw_saving_patched_rom(offset / (float)patched_rom_size);
+        }
+        result = f_close(&output);
+        if (result != FR_OK) {
             snprintf(
                 patched_rom_export_error,
                 sizeof(patched_rom_export_error),
-                "Couldn't write patched ROM at 0x%08lX (%u/%lu, FatFs %d)",
-                (unsigned long)offset,
-                (unsigned int)written,
-                (unsigned long)chunk,
+                "Couldn't close patched ROM on SD (FatFs %d)",
                 result
             );
             ok = false;
-            break;
         }
-        offset += chunk;
-        draw_saving_patched_rom(offset / (float)patched_rom_size);
-    }
-    result = f_close(&output);
-    if (result != FR_OK) {
-        snprintf(
-            patched_rom_export_error,
-            sizeof(patched_rom_export_error),
-            "Couldn't close patched ROM on SD (FatFs %d)",
-            result
-        );
-        ok = false;
-    }
-    if (!ok) {
-        discard_patched_rom_output();
-        return false;
+        if (!ok) {
+            discard_patched_rom_output();
+            return false;
+        }
     }
 
     bool export_config = rom_info_needs_exported_config(&menu->load.rom_info);
@@ -544,7 +591,7 @@ static bool save_patched_rom(menu_t *menu) {
     patched_rom_final_path = NULL;
     path_free(patched_rom_backup_path);
     patched_rom_backup_path = NULL;
-    return ok;
+    return true;
 }
 
 static void apply_save_and_boot(menu_t *menu, void *arg) {
@@ -783,7 +830,8 @@ static void load(menu_t *menu) {
         return;
     }
 
-    if (save_after_patch &&
+    patch_output_file = flashcart_has_feature(FLASHCART_FEATURE_ROM_PATCH_FILE);
+    if ((save_after_patch || patch_output_file) &&
         (preflight_target_size == 0 ||
          !create_patched_rom_output(menu, preflight_target_size))) {
         sound_resume_after_rom_load();
@@ -797,15 +845,30 @@ static void load(menu_t *menu) {
     }
 
     sound_invalidate_rom_sources();
-    cart_load_err_t cart_err = cart_load_n64_rom(menu, draw_progress);
-    if (cart_err != CART_LOAD_OK) {
-        discard_patched_rom_output();
-        path_free(menu->load.rom_patch_path);
-        menu->load.rom_patch_path = NULL;
-        menu->load.rom_patch_rom_selected = false;
-        menu->load.rom_patch_selecting_rom = false;
-        menu_show_error(menu, cart_load_convert_error_message(cart_err));
-        return;
+    cart_load_err_t cart_err = CART_LOAD_OK;
+    if (!patch_output_file) {
+        cart_err = cart_load_n64_rom(menu, draw_progress);
+        if (cart_err != CART_LOAD_OK) {
+            discard_patched_rom_output();
+            path_free(menu->load.rom_patch_path);
+            menu->load.rom_patch_path = NULL;
+            menu->load.rom_patch_rom_selected = false;
+            menu->load.rom_patch_selecting_rom = false;
+            menu_show_error(menu, cart_load_convert_error_message(cart_err));
+            return;
+        }
+    }
+
+    FILE *patch_output = NULL;
+    if (patch_output_file) {
+        patch_output = fopen(path_get(patched_rom_output_path), "r+b");
+        if (!patch_output) {
+            discard_patched_rom_output();
+            sound_resume_after_rom_load();
+            menu_show_error(menu, "Couldn't open temporary patched ROM file");
+            return;
+        }
+        rom_patch_set_output_file(patch_output);
     }
 
     rom_patch_err_t patch_err;
@@ -853,6 +916,10 @@ static void load(menu_t *menu) {
     } else {
         patch_err = ROM_PATCH_ERR_UNSUPPORTED;
     }
+    rom_patch_set_output_file(NULL);
+    if (patch_output && fclose(patch_output) != 0 && patch_err == ROM_PATCH_OK) {
+        patch_err = ROM_PATCH_ERR_IO;
+    }
 
     if (patch_err != ROM_PATCH_OK) {
         discard_patched_rom_output();
@@ -862,6 +929,15 @@ static void load(menu_t *menu) {
         menu->load.rom_patch_selecting_rom = false;
         menu_show_error(menu, convert_error_message(patch_err));
         return;
+    }
+
+    if (patch_output_file) {
+        cart_err = load_patched_file(menu, patched_rom_output_path);
+        if (cart_err != CART_LOAD_OK) {
+            discard_patched_rom_output();
+            menu_show_error(menu, cart_load_convert_error_message(cart_err));
+            return;
+        }
     }
 
     if (rom_info_refresh_from_flashcart(&menu->load.rom_info) != ROM_OK) {
@@ -989,6 +1065,7 @@ void view_load_rom_patch_init(menu_t *menu) {
     ui_components_context_menu_init(&set_clear_rdram_context_menu);
     ui_components_context_menu_init(&patch_options_context_menu);
     ui_components_context_menu_init(&rom_patch_options_context_menu);
+    ui_components_context_menu_init(&rom_patch_file_options_context_menu);
 }
 
 void view_load_rom_patch_display(menu_t *menu, surface_t *display) {

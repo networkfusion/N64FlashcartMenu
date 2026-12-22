@@ -828,6 +828,10 @@ static void test_firmware_info (void) {
     TEST_CHECK(pro_get_firmware_version().minor == 1014);
     TEST_CHECK(pro_get_firmware_version().revision == 0);
     TEST_CHECK(pro_diagnostics.rom_capacity == 0x0F000000u);
+    flashcart_t *backend = ed64_pro_get_flashcart();
+    TEST_CHECK(backend->rom_write_capacity == pro_diagnostics.rom_capacity);
+    TEST_CHECK(backend->read_rom != NULL && backend->overwrite_rom == NULL);
+    TEST_CHECK(backend->has_feature(FLASHCART_FEATURE_ROM_PATCH_FILE));
     TEST_CHECK(strcmp(pro_get_name(), "EverDrive-64 Pro") == 0);
     TEST_CHECK(pro_init() == FLASHCART_OK && mock.info_calls == 1);
 }

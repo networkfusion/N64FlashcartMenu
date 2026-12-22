@@ -30,6 +30,7 @@ typedef enum {
     FLASHCART_FEATURE_AUTO_CIC, /**< Automatic CIC detection */
     FLASHCART_FEATURE_AUTO_REGION, /**< Automatic region detection */
     FLASHCART_FEATURE_DIAGNOSTIC_DATA, /**< Diagnostic data support */
+    FLASHCART_FEATURE_ROM_PATCH_FILE, /**< ROM patching uses a temporary SD file */
     FLASHCART_FEATURE_BIOS_UPDATE_FROM_MENU, /**< BIOS update from menu support */
     FLASHCART_FEATURE_SAVE_WRITEBACK, /**< Save writeback support */
     FLASHCART_FEATURE_ROM_REBOOT_FAST /**< Fast ROM reboot support */

@@ -1499,7 +1499,8 @@ static void test_adapter_unavailable_operations (void) {
              feature++) {
             bool supported = feature == FLASHCART_FEATURE_AUTO_CIC || feature == FLASHCART_FEATURE_AUTO_REGION
                 || feature == FLASHCART_FEATURE_SAVE_WRITEBACK || feature == FLASHCART_FEATURE_RTC
-                || feature == FLASHCART_FEATURE_64DD || feature == FLASHCART_FEATURE_DIAGNOSTIC_DATA;
+                || feature == FLASHCART_FEATURE_64DD || feature == FLASHCART_FEATURE_DIAGNOSTIC_DATA
+                || feature == FLASHCART_FEATURE_ROM_PATCH_FILE;
             TEST_CHECK(adapter->has_feature(feature) == supported);
         }
         flashcart_firmware_version_t version = adapter->get_firmware_version();

@@ -57,6 +57,7 @@ void rom_patch_report_progress(
 );
 
 bool rom_patch_output_flush(rom_patch_output_t *output);
+void rom_patch_set_output_file(FILE *output);
 bool rom_patch_output_write(rom_patch_output_t *output, const uint8_t *data, uint32_t data_size);
 bool rom_patch_output_target_copy(
     rom_patch_output_t *output,
