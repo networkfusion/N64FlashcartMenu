@@ -478,30 +478,6 @@ static flashcart_err_t pro_get_voltage (uint16_t *voltage_mv) {
     return FLASHCART_OK;
 }
 
-static flashcart_err_t pro_get_diagnostic_values (
-    flashcart_diagnostic_t *diagnostics,
-    size_t capacity,
-    size_t *count
-) {
-    if (!count || (capacity > 0 && !diagnostics)) {
-        return FLASHCART_ERR_ARGS;
-    }
-    *count = 0;
-    if (capacity == 0) {
-        return FLASHCART_OK;
-    }
-
-    uint16_t voltage_mv;
-    snprintf(diagnostics[0].label, sizeof(diagnostics[0].label), "Battery");
-    if (pro_get_voltage(&voltage_mv) == FLASHCART_OK) {
-        snprintf(diagnostics[0].value, sizeof(diagnostics[0].value), "%u mV", voltage_mv);
-    } else {
-        snprintf(diagnostics[0].value, sizeof(diagnostics[0].value), "Unavailable");
-    }
-    *count = 1;
-    return FLASHCART_OK;
-}
-
 /** @brief Return the cartridge display name. */
 static const char *pro_get_name (void) {
     return "EverDrive-64 Pro";
@@ -1354,7 +1330,9 @@ static flashcart_t flashcart_ed64_pro = {
     .load_64dd_disks = pro_load_64dd_disks,
     .get_button_state = pro_get_button_state,
     .get_input_voltage = NULL,
-    .get_diagnostics = pro_get_diagnostic_values,
+    .get_battery_voltage = pro_get_voltage,
+    .get_temperature = NULL,
+    .get_diagnostics = NULL,
     .set_save_type = pro_set_save_type,
     .set_save_writeback = NULL, // pro_deinit() starts MCU save writeback after returning SD ownership.
     .set_next_boot_mode = NULL,

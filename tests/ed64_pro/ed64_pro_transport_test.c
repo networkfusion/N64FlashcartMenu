@@ -1510,7 +1510,8 @@ static void test_adapter_unavailable_operations (void) {
         TEST_CHECK(adapter->set_save_type(FLASHCART_SAVE_TYPE_SRAM_256KBIT) == FLASHCART_ERR_LOAD);
         TEST_CHECK(adapter->deinit != NULL && adapter->load_64dd_ipl != NULL && adapter->load_64dd_disk != NULL);
         TEST_CHECK(adapter->load_64dd_disks != NULL && adapter->get_button_state != NULL);
-        TEST_CHECK(adapter->get_input_voltage == NULL && adapter->get_diagnostics != NULL);
+        TEST_CHECK(adapter->get_input_voltage == NULL && adapter->get_battery_voltage != NULL);
+        TEST_CHECK(adapter->get_temperature == NULL && adapter->get_diagnostics == NULL);
         TEST_CHECK(adapter->set_save_writeback == NULL);
         TEST_CHECK(adapter->set_next_boot_mode == NULL && mock.accesses == accesses);
     }

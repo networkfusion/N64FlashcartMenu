@@ -338,12 +338,8 @@ static bool sample_diagnostics (void) {
     flashcart_t *adapter = ed64_pro_get_flashcart();
     uint16_t voltage_mv = 0;
     bool pressed = false;
-    flashcart_diagnostic_t diagnostics[1];
-    size_t diagnostic_count = 0;
-    if (!adapter->get_diagnostics || !adapter->get_button_state ||
-        adapter->get_diagnostics(diagnostics, 1, &diagnostic_count) != FLASHCART_OK ||
-        diagnostic_count != 1 || strcmp(diagnostics[0].label, "Battery") != 0 ||
-        sscanf(diagnostics[0].value, "%" SCNu16, &voltage_mv) != 1 ||
+    if (!adapter->get_battery_voltage || !adapter->get_button_state ||
+        adapter->get_battery_voltage(&voltage_mv) != FLASHCART_OK ||
         adapter->get_button_state(&pressed) != FLASHCART_OK) {
         printf("Diagnostics FAILED: battery/button callback.\n");
         return false;
