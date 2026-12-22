@@ -444,7 +444,7 @@ static flashcart_err_t pro_get_button_state (bool *pressed) {
     return FLASHCART_OK;
 }
 
-/** @brief Refresh 3.3 V at most once per second without retrying transport failures. */
+/** @brief Refresh battery voltage at most once per second without retrying transport failures. */
 static flashcart_err_t pro_get_voltage (uint16_t *voltage_mv) {
     if (!voltage_mv) {
         return FLASHCART_ERR_ARGS;
@@ -456,7 +456,7 @@ static flashcart_err_t pro_get_voltage (uint16_t *voltage_mv) {
         return FLASHCART_ERR_INT;
     }
     if (!pro_voltage.sampled || now - pro_voltage.ticks >= TICKS_FROM_MS(PRO_VOLTAGE_REFRESH_MS)) {
-        const uint32_t id = ED64_PRO_INFD_VCC_3V3;
+        const uint32_t id = ED64_PRO_INFD_VCC_BAT;
         uint32_t value;
         uint16_t millivolts;
         pro_voltage.sampled = true;
@@ -475,6 +475,30 @@ static flashcart_err_t pro_get_voltage (uint16_t *voltage_mv) {
         return FLASHCART_ERR_INT;
     }
     *voltage_mv = pro_voltage.millivolts;
+    return FLASHCART_OK;
+}
+
+static flashcart_err_t pro_get_diagnostic_values (
+    flashcart_diagnostic_t *diagnostics,
+    size_t capacity,
+    size_t *count
+) {
+    if (!count || (capacity > 0 && !diagnostics)) {
+        return FLASHCART_ERR_ARGS;
+    }
+    *count = 0;
+    if (capacity == 0) {
+        return FLASHCART_OK;
+    }
+
+    uint16_t voltage_mv;
+    snprintf(diagnostics[0].label, sizeof(diagnostics[0].label), "Battery");
+    if (pro_get_voltage(&voltage_mv) == FLASHCART_OK) {
+        snprintf(diagnostics[0].value, sizeof(diagnostics[0].value), "%u mV", voltage_mv);
+    } else {
+        snprintf(diagnostics[0].value, sizeof(diagnostics[0].value), "Unavailable");
+    }
+    *count = 1;
     return FLASHCART_OK;
 }
 
@@ -1329,8 +1353,8 @@ static flashcart_t flashcart_ed64_pro = {
     .load_64dd_disk = pro_load_64dd_disk,
     .load_64dd_disks = pro_load_64dd_disks,
     .get_button_state = pro_get_button_state,
-    .get_voltage = pro_get_voltage,
-    .get_voltage_temperature = NULL,
+    .get_input_voltage = NULL,
+    .get_diagnostics = pro_get_diagnostic_values,
     .set_save_type = pro_set_save_type,
     .set_save_writeback = NULL, // pro_deinit() starts MCU save writeback after returning SD ownership.
     .set_next_boot_mode = NULL,

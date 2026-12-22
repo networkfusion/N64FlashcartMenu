@@ -365,7 +365,7 @@ ed64_pro_ll_error_t ed64_pro_ll_get_sys_info (
 ) {
     mock.transport_calls++;
     (void)deadline;
-    if (count == 1 && ids[0] == ED64_PRO_INFD_VCC_3V3) {
+    if (count == 1 && ids[0] == ED64_PRO_INFD_VCC_BAT) {
         mock.voltage_calls++;
         *values = mock.voltage_bcd;
     } else {
@@ -828,6 +828,11 @@ static void test_firmware_info (void) {
     TEST_CHECK(pro_get_firmware_version().minor == 1014);
     TEST_CHECK(pro_get_firmware_version().revision == 0);
     TEST_CHECK(pro_diagnostics.rom_capacity == 0x0F000000u);
+    flashcart_diagnostic_t diagnostics[1];
+    size_t count = 0;
+    TEST_CHECK(pro_get_diagnostic_values(diagnostics, 1, &count) == FLASHCART_OK && count == 1);
+    TEST_CHECK(strcmp(diagnostics[0].label, "Battery") == 0);
+    TEST_CHECK(strcmp(diagnostics[0].value, "3300 mV") == 0);
     TEST_CHECK(strcmp(pro_get_name(), "EverDrive-64 Pro") == 0);
     TEST_CHECK(pro_init() == FLASHCART_OK && mock.info_calls == 1);
 }

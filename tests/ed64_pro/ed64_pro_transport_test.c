@@ -359,8 +359,8 @@ static void execute_bus (void) {
                     uint32_t id = mock.ram[6 + i * 4] << 24 | mock.ram[7 + i * 4] << 16 | mock.ram[8 + i * 4] << 8 |
                                   mock.ram[9 + i * 4];
                     TEST_ASSERT(id == ED64_PRO_INFS_TS_FW || id == ED64_PRO_INFS_MAX_ROM_SIZE ||
-                                id == ED64_PRO_INFD_VCC_3V3);
-                    uint32_t value = id == ED64_PRO_INFD_VCC_3V3 ? mock.voltage_bcd
+                                id == ED64_PRO_INFD_VCC_BAT);
+                    uint32_t value = id == ED64_PRO_INFD_VCC_BAT ? mock.voltage_bcd
                                                                               : mock.info_values[id == ED64_PRO_INFS_TS_FW ? 0 : 1];
                     for (size_t j = 0; j < 4 && i * 4 + j < mock.info_reply_limit; j++) {
                         rx_push(value >> (24 - j * 8));
@@ -1509,8 +1509,9 @@ static void test_adapter_unavailable_operations (void) {
         TEST_CHECK(adapter->load_save("sd:/test.sra") == FLASHCART_ERR_ARGS);
         TEST_CHECK(adapter->set_save_type(FLASHCART_SAVE_TYPE_SRAM_256KBIT) == FLASHCART_ERR_LOAD);
         TEST_CHECK(adapter->deinit != NULL && adapter->load_64dd_ipl != NULL && adapter->load_64dd_disk != NULL);
-        TEST_CHECK(adapter->load_64dd_disks != NULL && adapter->get_button_state != NULL && adapter->get_voltage != NULL);
-        TEST_CHECK(adapter->get_voltage_temperature == NULL && adapter->set_save_writeback == NULL);
+        TEST_CHECK(adapter->load_64dd_disks != NULL && adapter->get_button_state != NULL);
+        TEST_CHECK(adapter->get_input_voltage == NULL && adapter->get_diagnostics != NULL);
+        TEST_CHECK(adapter->set_save_writeback == NULL);
         TEST_CHECK(adapter->set_next_boot_mode == NULL && mock.accesses == accesses);
     }
 }
@@ -1709,7 +1710,7 @@ static void test_voltage_get_info (void) {
     identify();
     uint16_t output = 0xBEEF;
     TEST_CHECK(pro_get_voltage(&output) == FLASHCART_OK && output == 3300);
-    const uint8_t frame[] = {0x2B, 0xD4, 0x84, 0x7B, 0x10, 1, 0, 0, 0, 139};
+    const uint8_t frame[] = {0x2B, 0xD4, 0x84, 0x7B, 0x10, 1, 0, 0, 0, 135};
     TEST_CHECK(mock.tx_count == sizeof(frame) && memcmp(mock.tx_bytes, frame, sizeof(frame)) == 0);
     TEST_CHECK(mock.info_requests == 1 && mock.status_requests == 0 && mock.nresp_requests == 0);
     TEST_CHECK(mock.rx_count == 0);

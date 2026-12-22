@@ -617,7 +617,7 @@ ed64_pro_ll_error_t ed64_pro_ll_get_sys_info (
     payload[0] = count;
     for (size_t i = 0; i < count; i++) {
         if (ids[i] != ED64_PRO_INFS_TS_FW && ids[i] != ED64_PRO_INFS_MAX_ROM_SIZE &&
-            ids[i] != ED64_PRO_INFD_VCC_3V3) {
+            ids[i] != ED64_PRO_INFD_VCC_BAT) {
             return ED64_PRO_LL_ARGUMENT;
         }
         pro_put_u32(&payload[1 + i * 4], ids[i]);

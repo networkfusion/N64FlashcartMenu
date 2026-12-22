@@ -526,12 +526,13 @@ static void test_non_pro_callbacks (void) {
     TEST_CHECK(spy.saw_byteswap && !cart_card_byteswap);
     TEST_CHECK(flashcart_load_file("sd:/test.bin", 4096, 512) == FLASHCART_OK);
     TEST_CHECK(flashcart_load_save(NULL, FLASHCART_SAVE_TYPE_NONE) == FLASHCART_OK);
-    TEST_CHECK(!flashcart_has_button_state() && !flashcart_has_voltage_temperature());
+    TEST_CHECK(!flashcart_has_button_state() && !flashcart_has_input_voltage() && !flashcart_has_diagnostics());
     bool pressed;
     TEST_CHECK(flashcart_get_button_state(&pressed) == FLASHCART_ERR_FUNCTION_NOT_SUPPORTED);
     uint16_t voltage;
-    int16_t temperature;
-    TEST_CHECK(flashcart_get_voltage_temperature(&voltage, &temperature) == FLASHCART_ERR_FUNCTION_NOT_SUPPORTED);
+    TEST_CHECK(flashcart_get_input_voltage(&voltage) == FLASHCART_ERR_FUNCTION_NOT_SUPPORTED);
+    size_t count = 1;
+    TEST_CHECK(flashcart_get_diagnostics(NULL, 0, &count) == FLASHCART_ERR_FUNCTION_NOT_SUPPORTED);
     TEST_CHECK(flashcart_load_64dd_ipl("sd:/ipl.bin", NULL) == FLASHCART_ERR_FUNCTION_NOT_SUPPORTED);
     TEST_CHECK(flashcart_load_64dd_disk("sd:/disk.ndd", NULL) == FLASHCART_ERR_FUNCTION_NOT_SUPPORTED);
     TEST_CHECK(flashcart_load_64dd_disks("sd:/disk.ndd", NULL, NULL, 0) == FLASHCART_ERR_FUNCTION_NOT_SUPPORTED);

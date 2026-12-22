@@ -55,13 +55,13 @@ a firmware fix.
 
 ### Diagnostics
 
-Settings > Flashcart > Z shows the live cartridge button and 3.3 V supply in
-millivolts. Temperature is unsupported. Voltage uses a validated GET_INF request
-and a one-second cache; a failed refresh returns an error. Startup uses the same
-reading for its low-voltage warning below 3000 mV.
+Settings > Flashcart > Z shows the live cartridge button and battery voltage in
+millivolts. Battery voltage uses a validated GET_INF request and a one-second
+cache; a failed refresh is displayed as unavailable. It is not used as an N64
+input-voltage reading by startup.
 
 See [diagnostics](../../../docs/ed64_pro_diagnostics.md) for controls and manual
-checks, and the [shared voltage rationale and regression checks](../../../tests/flashcart_diagnostics.md).
+checks, and the [shared diagnostics regression notes](../../../tests/flashcart_diagnostics.md).
 
 ### Native 64DD
 
