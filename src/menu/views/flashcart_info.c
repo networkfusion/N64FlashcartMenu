@@ -120,10 +120,10 @@ static void process (menu_t *menu) {
     bool has_diagnostics_support = flashcart_has_diagnostics();
     bool has_extra_info = has_button_support || has_diagnostics_support;
 
-    if (menu->actions.go_left) {
+    if (menu->actions.tab_left) {
         sound_play_effect(SFX_SETTING);
         menu->next_mode = MENU_MODE_CREDITS;
-    } else if (menu->actions.go_right) {
+    } else if (menu->actions.tab_right) {
         sound_play_effect(SFX_SETTING);
         menu->next_mode = MENU_MODE_SYSTEM_INFO;
     } else if (menu->actions.back) {
@@ -192,7 +192,8 @@ static void draw (menu_t *menu, surface_t *d) {
         STL_DEFAULT,
         ALIGN_CENTER, VALIGN_TOP,
         "\n"
-        "◀ Tabs ▶"
+        "%s",
+        menu->settings.control_scheme == CONTROL_SCHEME_LR_TABS ? "L/R: Tabs" : "◀ Tabs ▶"
     );
 
     if (has_extra_info) {
@@ -200,7 +201,8 @@ static void draw (menu_t *menu, surface_t *d) {
             STL_DEFAULT,
             ALIGN_RIGHT, VALIGN_TOP,
             "\n"
-            "L|Z: Diagnostics"
+            "%s: Diagnostics",
+            menu->settings.control_scheme == CONTROL_SCHEME_LR_TABS ? "Z" : "L|Z"
         );
     }
 
@@ -237,11 +239,12 @@ static void draw (menu_t *menu, surface_t *d) {
         }
 
         ui_components_messagebox_draw(
-            "%s%sPress L|Z to return.\n\n",
+            "%s%sPress %s to return.\n\n",
             diagnostics_text,
             cart_type == CART_SC
                 ? "\nTo run hardware diagnostics, hold the flashcart button while powering on.\n\n"
-                : "\n\n"
+                : "\n\n",
+            menu->settings.control_scheme == CONTROL_SCHEME_LR_TABS ? "Z" : "L|Z"
         );
     }
 

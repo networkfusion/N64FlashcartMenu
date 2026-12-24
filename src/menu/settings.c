@@ -11,6 +11,7 @@ static char *settings_path = NULL;
 static settings_t init = {
     .schema_revision = 1,
     .first_run = true,
+    .control_scheme = CONTROL_SCHEME_CLASSIC,
     .pal60_enabled = false,
     .force_progressive_scan = false,
     .show_protected_entries = false,
@@ -57,6 +58,10 @@ void settings_load (settings_t *settings) {
 
     settings->schema_revision = ini_get_int(ini, "menu", "schema_revision", init.schema_revision);
     settings->first_run = ini_get_bool(ini, "menu", "first_run", init.first_run);
+    int control_scheme = ini_get_int(ini, "menu", "control_scheme", init.control_scheme);
+    settings->control_scheme = (
+        control_scheme >= CONTROL_SCHEME_CLASSIC && control_scheme < CONTROL_SCHEME_COUNT
+    ) ? (control_scheme_t)control_scheme : init.control_scheme;
     settings->pal60_enabled = ini_get_bool(ini, "menu", "pal60", init.pal60_enabled);
     settings->force_progressive_scan = ini_get_bool(ini, "menu", "force_progressive_scan", init.force_progressive_scan);
     settings->show_protected_entries = ini_get_bool(ini, "menu", "show_protected_entries", init.show_protected_entries);
@@ -102,6 +107,7 @@ void settings_save (settings_t *settings) {
 
     ini_set_int(ini, "menu", "schema_revision", settings->schema_revision);
     ini_set_bool(ini, "menu", "first_run", settings->first_run);
+    ini_set_int(ini, "menu", "control_scheme", settings->control_scheme);
     ini_set_bool(ini, "menu", "pal60", settings->pal60_enabled);
     ini_set_bool(ini, "menu", "force_progressive_scan", settings->force_progressive_scan);
     ini_set_bool(ini, "menu", "show_protected_entries", settings->show_protected_entries);

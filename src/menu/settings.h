@@ -18,6 +18,12 @@ typedef enum {
     BGM_TRACK_AVAILABLE_COUNT,
 } bgm_track_t;
 
+typedef enum {
+    CONTROL_SCHEME_CLASSIC,
+    CONTROL_SCHEME_LR_TABS,
+    CONTROL_SCHEME_COUNT,
+} control_scheme_t;
+
 /** @brief Settings Structure */
 typedef struct {
     /** @brief Settings version */
@@ -25,6 +31,9 @@ typedef struct {
 
     /** @brief First run of the menu */
     bool first_run;
+
+    /** @brief Menu joypad control scheme */
+    control_scheme_t control_scheme;
 
     /** @brief Use 60 Hz refresh rate on a PAL console */
     bool pal60_enabled;

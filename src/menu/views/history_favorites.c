@@ -99,21 +99,25 @@ static void process(menu_t *menu) {
             }
             sound_play_effect(SFX_ENTER);
         }
-    } else if (menu->actions.go_left) {
+    } else if (menu->actions.tab_left) {
         if(tab_context == BOOKKEEPING_TAB_CONTEXT_FAVORITE) {
             menu->next_mode = MENU_MODE_HISTORY;
         } else if(tab_context == BOOKKEEPING_TAB_CONTEXT_HISTORY) {
             menu->next_mode = MENU_MODE_BROWSER;
         }
         sound_play_effect(SFX_CURSOR);       
-    } else if (menu->actions.go_right) {
+    } else if (menu->actions.tab_right) {
         if(tab_context == BOOKKEEPING_TAB_CONTEXT_FAVORITE) {
             menu->next_mode = MENU_MODE_BROWSER;
         } else if(tab_context == BOOKKEEPING_TAB_CONTEXT_HISTORY) {
             menu->next_mode = MENU_MODE_FAVORITE;
         }
         sound_play_effect(SFX_CURSOR);
-    }else if(tab_context == BOOKKEEPING_TAB_CONTEXT_FAVORITE && menu->actions.options && selected_item != -1) {
+    }else if(tab_context == BOOKKEEPING_TAB_CONTEXT_FAVORITE && (
+        menu->settings.control_scheme == CONTROL_SCHEME_CLASSIC
+            ? menu->actions.options
+            : menu->actions.lz_context
+        ) && selected_item != -1) {
         bookkeeping_favorite_remove(&menu->bookkeeping, selected_item);
         item_reset_selected(menu);
         sound_play_effect(SFX_SETTING);
@@ -195,8 +199,9 @@ static void draw(menu_t *menu, surface_t *display) {
             ui_components_actions_bar_text_draw(
                 STL_DEFAULT,
                 ALIGN_RIGHT, VALIGN_TOP,
-                "R: Remove item\n"
-                "\n"
+                "%s: Remove item\n"
+                "\n",
+                menu->settings.control_scheme == CONTROL_SCHEME_LR_TABS ? "Z" : "R"
             );
         }
     }
@@ -204,8 +209,9 @@ static void draw(menu_t *menu, surface_t *display) {
     ui_components_actions_bar_text_draw(
         STL_DEFAULT,
         ALIGN_CENTER, VALIGN_TOP,
-        "▼/▲ Scroll | ◀ Tabs ▶\n"
+        "D-Pad: Scroll | %s\n"
         "%s",
+        menu->settings.control_scheme == CONTROL_SCHEME_LR_TABS ? "L/R: Tabs" : "◀ Tabs ▶",
         ctime(&menu->current_time)
     );    
 

@@ -115,6 +115,8 @@ typedef struct {
         bool options;
         bool settings;
         bool lz_context;
+        bool tab_left;
+        bool tab_right;
     } actions;
 
     struct {

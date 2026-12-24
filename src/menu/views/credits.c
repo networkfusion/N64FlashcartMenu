@@ -14,11 +14,11 @@ static sys_version_t sdk_version = {0};
 static bool show_oss_lib_info_message = false;
 
 static void process (menu_t *menu) {
-    if (menu->actions.go_right) {
+    if (menu->actions.tab_right) {
         show_oss_lib_info_message = false;
         sound_play_effect(SFX_SETTING);
         menu->next_mode = MENU_MODE_FLASHCART;
-    } else if (menu->actions.go_left) {
+    } else if (menu->actions.tab_left) {
         show_oss_lib_info_message = false;
         sound_play_effect(SFX_SETTING);
         menu->next_mode = MENU_MODE_SYSTEM_INFO;
@@ -94,14 +94,16 @@ static void draw (menu_t *menu, surface_t *d) {
         STL_DEFAULT,
         ALIGN_CENTER, VALIGN_TOP,
         "\n"
-        "◀ Tabs ▶"
+        "%s",
+        menu->settings.control_scheme == CONTROL_SCHEME_LR_TABS ? "L/R: Tabs" : "◀ Tabs ▶"
     );
 
     ui_components_actions_bar_text_draw(
         STL_DEFAULT,
         ALIGN_RIGHT, VALIGN_TOP,
         "\n"
-        "L|Z: OSS Libraries used\n"
+        "%s: OSS Libraries used\n",
+        menu->settings.control_scheme == CONTROL_SCHEME_LR_TABS ? "Z" : "L|Z"
     );
 
     rdpq_detach_show();

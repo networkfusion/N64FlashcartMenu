@@ -220,8 +220,9 @@ static void draw (menu_t *menu, surface_t *d) {
             ui_components_actions_bar_text_draw(
                 STL_DEFAULT,
                 ALIGN_RIGHT, VALIGN_TOP,
-                "L|Z: Load with ROM\n"
-                "  R:       Options\n"
+                "%s: Load with ROM\n"
+                "  R:       Options\n",
+                menu->settings.control_scheme == CONTROL_SCHEME_LR_TABS ? "Z" : "L|Z"
             );
         } else {
             ui_components_actions_bar_text_draw(

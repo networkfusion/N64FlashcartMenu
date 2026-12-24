@@ -37,10 +37,10 @@ static void process (menu_t *menu) {
         accessory[port] = joypad_get_accessory_type(port);
     }
 
-    if (menu->actions.go_left) {
+    if (menu->actions.tab_left) {
         sound_play_effect(SFX_SETTING);
         menu->next_mode = MENU_MODE_FLASHCART;
-    } else if (menu->actions.go_right) {
+    } else if (menu->actions.tab_right) {
         sound_play_effect(SFX_SETTING);
         menu->next_mode = MENU_MODE_CREDITS;
     } else if (menu->actions.back) {
@@ -92,7 +92,8 @@ static void draw (menu_t *menu, surface_t *d) {
         STL_DEFAULT,
         ALIGN_CENTER, VALIGN_TOP,
         "\n"
-        "◀ Tabs ▶"
+        "%s",
+        menu->settings.control_scheme == CONTROL_SCHEME_LR_TABS ? "L/R: Tabs" : "◀ Tabs ▶"
     );
 
     rdpq_detach_show();

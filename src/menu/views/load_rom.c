@@ -1002,8 +1002,9 @@ static void draw (menu_t *menu, surface_t *d) {
         ui_components_actions_bar_text_draw(
             STL_DEFAULT,
             ALIGN_RIGHT, VALIGN_TOP,
-            "L|Z: Extra Info\n"
-            "R: Adv. Options\n"
+            "%s: Extra Info\n"
+            "R: Adv. Options\n",
+            menu->settings.control_scheme == CONTROL_SCHEME_LR_TABS ? "Z" : "L|Z"
         );
 
         if (boxart != NULL) {
@@ -1026,7 +1027,7 @@ static void draw (menu_t *menu, surface_t *d) {
                 "Variant: %s\n"
                 "Version: %hhu\n"
                 "CIC: %s\n\n\n"
-                "Press L|Z to return.\n",
+                "Press %s to return.\n",
                 menu->load.rom_info.title,
                 format_age_rating(menu->load.rom_info.meta.age_rating),
                 menu->load.rom_info.meta.num_players,
@@ -1038,7 +1039,8 @@ static void draw (menu_t *menu, surface_t *d) {
                 format_rom_media_type(menu->load.rom_info.category_code),
                 format_rom_destination_market(menu->load.rom_info.destination_code),
                 menu->load.rom_info.version,
-                format_cic_type(rom_info_get_cic_type(&menu->load.rom_info))
+                format_cic_type(rom_info_get_cic_type(&menu->load.rom_info)),
+                menu->settings.control_scheme == CONTROL_SCHEME_LR_TABS ? "Z" : "L|Z"
             );
         }
 

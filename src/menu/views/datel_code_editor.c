@@ -434,8 +434,9 @@ static void draw (menu_t *menu, surface_t *display) {
     ui_components_actions_bar_text_draw(
         STL_DEFAULT,
         ALIGN_RIGHT, VALIGN_TOP,
-        "L|Z: Save changes\n"
-        "  R: Item options\n"
+        "%s: Save changes\n"
+        "  R: Item options\n",
+        menu->settings.control_scheme == CONTROL_SCHEME_LR_TABS ? "Z" : "L|Z"
     );
 
     ui_components_context_menu_draw(&options_context_menu);

@@ -709,16 +709,20 @@ static void process (menu_t *menu) {
             );
         }
         sound_play_effect(SFX_EXIT);
-    } else if (menu->actions.options && menu->browser.entry) {
+    } else if ((
+        menu->settings.control_scheme == CONTROL_SCHEME_CLASSIC
+            ? menu->actions.options
+            : menu->actions.lz_context
+        ) && menu->browser.entry) {
         ui_components_context_menu_show(menu->browser.archive ? &archive_context_menu : &entry_context_menu);
         sound_play_effect(SFX_SETTING);
     } else if (menu->actions.settings) {
         ui_components_context_menu_show(&settings_context_menu);
         sound_play_effect(SFX_SETTING);
-    } else if (menu->actions.go_right) {
+    } else if (menu->actions.tab_right) {
         menu->next_mode = MENU_MODE_HISTORY;
         sound_play_effect(SFX_CURSOR);
-    } else if (menu->actions.go_left) {
+    } else if (menu->actions.tab_left) {
         menu->next_mode = MENU_MODE_FAVORITE;
         sound_play_effect(SFX_CURSOR);
     }
@@ -764,7 +768,11 @@ static void draw (menu_t *menu, surface_t *d) {
         "%s\n"
         "^%02XB: Back^00",
         menu->browser.entries == 0 ? "" : action,
-        menu->load.rom_patch_selecting_rom ? "^00L|Z: Cancel patch^00" : "",
+        menu->load.rom_patch_selecting_rom
+            ? (menu->settings.control_scheme == CONTROL_SCHEME_LR_TABS
+                ? "^00Z: Cancel patch^00"
+                : "^00L|Z: Cancel patch^00")
+            : "",
         path_is_root(menu->browser.directory) && !menu->load.rom_patch_selecting_rom
             ? STL_GRAY
             : STL_DEFAULT
@@ -774,24 +782,28 @@ static void draw (menu_t *menu, surface_t *d) {
         STL_DEFAULT,
         ALIGN_RIGHT, VALIGN_TOP,
         "^%02XStart: Settings^00\n"
-        "^%02XR:  Options^00",
+        "^%02X%s:  Options^00",
         menu->browser.entries == 0 ? STL_GRAY : STL_DEFAULT,
-        menu->browser.entries == 0 ? STL_GRAY : STL_DEFAULT
+        menu->browser.entries == 0 ? STL_GRAY : STL_DEFAULT,
+        menu->settings.control_scheme == CONTROL_SCHEME_LR_TABS ? "Z" : "R"
     );
 
     if (menu->current_time >= 0) {
         ui_components_actions_bar_text_draw(
             STL_DEFAULT,
             ALIGN_CENTER, VALIGN_TOP,
-            "C-▼/▲ Fast Scroll | ◀ Tabs ▶ \n"
+            "C: Fast | %s\n"
             "%s",
+            menu->settings.control_scheme == CONTROL_SCHEME_LR_TABS ? "L/R: Tabs" : "◀ Tabs ▶",
             ctime(&menu->current_time)
         );
     } else {
         ui_components_actions_bar_text_draw(
             STL_DEFAULT,
             ALIGN_CENTER, VALIGN_TOP,
-            "C-▼/▲ Fast Scroll | ◀ Tabs ▶ \n"
+            "C: Fast | %s\n"
+            "%s",
+            menu->settings.control_scheme == CONTROL_SCHEME_LR_TABS ? "L/R: Tabs" : "◀ Tabs ▶",
             "\n"
         );
     }

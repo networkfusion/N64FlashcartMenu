@@ -22,6 +22,8 @@ static void actions_clear (menu_t *menu) {
     menu->actions.options = false;
     menu->actions.settings = false;
     menu->actions.lz_context = false;
+    menu->actions.tab_left = false;
+    menu->actions.tab_right = false;
 }
 
 static void actions_update_direction (menu_t *menu) {
@@ -82,6 +84,11 @@ static void actions_update_direction (menu_t *menu) {
             break;
     }
 
+    if (menu->settings.control_scheme == CONTROL_SCHEME_CLASSIC) {
+        menu->actions.tab_left = menu->actions.go_left;
+        menu->actions.tab_right = menu->actions.go_right;
+    }
+
     if (dir_repeat_delay > 0) {
         dir_repeat_delay -= 1;
     }
@@ -105,13 +112,21 @@ static void actions_update_buttons (menu_t *menu) {
         menu->actions.back = true;
     } else if (pressed.r) {
         menu->actions.options = true;
+        if (menu->settings.control_scheme == CONTROL_SCHEME_LR_TABS) {
+            menu->actions.tab_right = true;
+        }
     } else if (pressed.start) {
         menu->actions.settings = true;
-    } else if (pressed.l || pressed.z) {
+    } else if (pressed.l) {
+        if (menu->settings.control_scheme == CONTROL_SCHEME_LR_TABS) {
+            menu->actions.tab_left = true;
+        } else {
+            menu->actions.lz_context = true;
+        }
+    } else if (pressed.z) {
         menu->actions.lz_context = true;
     }
 }
-
 
 void actions_init (void) {
     JOYPAD_PORT_FOREACH (port) {

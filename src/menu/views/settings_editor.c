@@ -79,6 +79,11 @@ static void set_bgm_track_type (menu_t *menu, void *arg) {
     settings_save(&menu->settings);
 }
 
+static void set_control_scheme_type(menu_t *menu, void *arg) {
+    menu->settings.control_scheme = (control_scheme_t)(uintptr_t)(arg);
+    settings_save(&menu->settings);
+}
+
 static void request_pal60_enable (menu_t *menu, void *arg) {
     (void)arg;
     if (!menu->settings.pal60_enabled) {
@@ -248,6 +253,19 @@ static component_context_menu_t set_bgm_track_type_context_menu = {
         {.text = "White Stones", .action = set_bgm_track_type, .arg = (void *)(uintptr_t)(BGM_TRACK_WHITE_STONES) },
     COMPONENT_CONTEXT_MENU_LIST_END,
 }};
+
+static int get_control_scheme_current_selection(menu_t *menu) {
+    return menu->settings.control_scheme;
+}
+
+static component_context_menu_t set_control_scheme_context_menu = {
+    .get_default_selection = get_control_scheme_current_selection,
+    .list = {
+        { .text = "Classic", .action = set_control_scheme_type, .arg = (void *)(uintptr_t)(CONTROL_SCHEME_CLASSIC) },
+        { .text = "Develop", .action = set_control_scheme_type, .arg = (void *)(uintptr_t)(CONTROL_SCHEME_LR_TABS) },
+        COMPONENT_CONTEXT_MENU_LIST_END,
+    }
+};
 
 static int get_use_saves_folder_current_selection (menu_t *menu) {
     return menu->settings.use_saves_folder ? 0 : 1;
@@ -423,6 +441,9 @@ static const char *get_rom_autoload_value(menu_t *menu) {
 #endif
 
 static const settings_row_t general_settings[] = {
+    { "Control Scheme", &set_control_scheme_context_menu, NULL, NULL,
+      "Classic uses D-Pad for tabs, R for options, and L/Z for context. "
+      "Develop uses L/R for tabs and Z for context actions." },
     { "Default Directory", NULL, get_default_directory_value, request_default_directory_reset,
       "Set this from a folder in the browser using R and \"Set current directory as default\".\n"
       "Press A here to reset it to / immediately." },
@@ -608,10 +629,10 @@ static void process (menu_t *menu) {
 
     const settings_tab_t *tab = &settings_tabs[selected_settings_tab];
 
-    if (menu->actions.go_left) {
+    if (menu->actions.tab_left) {
         selected_settings_tab = (selected_settings_tab + SETTINGS_TAB_COUNT - 1) % SETTINGS_TAB_COUNT;
         sound_play_effect(SFX_SETTING);
-    } else if (menu->actions.go_right) {
+    } else if (menu->actions.tab_right) {
         selected_settings_tab = (selected_settings_tab + 1) % SETTINGS_TAB_COUNT;
         sound_play_effect(SFX_SETTING);
     } else if (menu->actions.go_up && tab->row_count > 0) {
@@ -649,7 +670,16 @@ static void process (menu_t *menu) {
     } else if (menu->actions.back) {
         menu->next_mode = MENU_MODE_BROWSER;
         sound_play_effect(SFX_EXIT);
-    } else if (menu->actions.options) {
+    } else if (
+        menu->actions.options &&
+        menu->settings.control_scheme == CONTROL_SCHEME_CLASSIC
+    ) {
+        sound_play_effect(SFX_SETTING);
+        ui_components_context_menu_show(&options_context_menu);
+    } else if (
+        menu->actions.settings &&
+        menu->settings.control_scheme == CONTROL_SCHEME_LR_TABS
+    ) {
         sound_play_effect(SFX_SETTING);
         ui_components_context_menu_show(&options_context_menu);
     } else if (menu->actions.lz_context) {
@@ -695,17 +725,20 @@ static void draw (menu_t *menu, surface_t *d) {
     ui_components_actions_bar_text_draw(
         STL_DEFAULT,
         ALIGN_RIGHT, VALIGN_TOP,
-        "R: Options\n"
-        "^%02XL|Z: Help^00",
+        "%s: Options\n"
+        "^%02X%s: Help^00",
+        menu->settings.control_scheme == CONTROL_SCHEME_LR_TABS ? "Start" : "R",
         tab->rows[selected_settings_rows[selected_settings_tab]].description
             ? STL_DEFAULT
-            : STL_GRAY
+            : STL_GRAY,
+        menu->settings.control_scheme == CONTROL_SCHEME_LR_TABS ? "Z" : "L|Z"
     );
 
     ui_components_actions_bar_text_draw(
         STL_DEFAULT,
         ALIGN_CENTER, VALIGN_TOP,
-        "◀ Tabs ▶ | ▼/▲: Settings"
+        "%s | D-Pad: Settings",
+        menu->settings.control_scheme == CONTROL_SCHEME_LR_TABS ? "L/R: Tabs" : "◀ Tabs ▶"
     );
 
     if (settings_choices_menu) {
@@ -743,9 +776,10 @@ static void draw (menu_t *menu, surface_t *d) {
         ui_components_messagebox_draw(
             "%s\n\n"
             "%s\n\n"
-            "L|Z: Close",
+            "%s: Close",
             row->label,
-            row->description
+            row->description,
+            menu->settings.control_scheme == CONTROL_SCHEME_LR_TABS ? "Z" : "L|Z"
         );
     }
 

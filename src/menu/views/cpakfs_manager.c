@@ -541,13 +541,13 @@ static void process (menu_t *menu) {
             !show_single_note_write_info_message &&
             !show_single_note_delete_confirm_message &&
             !show_format_controller_pak_confirm_message) {
-            if(menu->actions.go_left) {
+            if(menu->actions.tab_left) {
                 sound_play_effect(SFX_SETTING);
                 controller_selected = ((controller_selected - 1) + 4) % 4;
                 reset_vars();
                 free_controller_pak_name_notes();
                 index_selected = 0;
-            } else if (menu->actions.go_right) {
+            } else if (menu->actions.tab_right) {
                 sound_play_effect(SFX_SETTING);
                 controller_selected = ((controller_selected + 1) + 4) % 4;
                 reset_vars();
@@ -583,7 +583,12 @@ static void process (menu_t *menu) {
                 }
                 sound_play_effect(SFX_EXIT);
                 menu->next_mode = MENU_MODE_BROWSER;
-            } else if (menu->actions.options && use_rtc && has_mem) {
+            } else if (
+                (menu->settings.control_scheme == CONTROL_SCHEME_CLASSIC
+                    ? menu->actions.options
+                    : menu->actions.settings) &&
+                use_rtc && has_mem
+            ) {
                 sound_play_effect(SFX_SETTING);
                 ui_components_context_menu_show(&options_context_menu);
             }
@@ -792,20 +797,23 @@ static void draw (menu_t *menu, surface_t *d) {
 
     ui_components_actions_bar_text_draw(pak_backup_style,
         ALIGN_RIGHT, VALIGN_TOP,
-        "L|Z: Backup Pak"
+        "%s: Backup Pak",
+        menu->settings.control_scheme == CONTROL_SCHEME_LR_TABS ? "Z" : "L|Z"
     );
 
     ui_components_actions_bar_text_draw(
         (use_rtc && has_mem) ? STL_DEFAULT : STL_GRAY,
         ALIGN_RIGHT, VALIGN_TOP,
         "\n"
-        "R: Options"
+        "%s: Options",
+        menu->settings.control_scheme == CONTROL_SCHEME_LR_TABS ? "Start" : "R"
     );
 
     ui_components_actions_bar_text_draw(STL_DEFAULT,
         ALIGN_CENTER, VALIGN_TOP,
-        "◀ Tabs ▶ | ▼/▲: Notes\n"
+        "%s | ▼/▲: Notes\n"
         "%s",
+        menu->settings.control_scheme == CONTROL_SCHEME_LR_TABS ? "L/R: Tabs" : "◀ Tabs ▶",
         status_text
     );
 
